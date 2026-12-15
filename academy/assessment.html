@@ -79,7 +79,7 @@ table.data th,table.data td{border:2px solid #e0d2ad;padding:8px;text-align:cent
     <li>تنجح إذا حصلت على <b>٨ من ١٠ (٨٠٪) أو أكثر</b>.</li>
     <li>الوقت المقترح: <b>١٢ دقيقة</b>. الوقت يُعرض لك فقط، ولن يُغلق التقييم.</li>
     <li>تستطيع التنقل بين الأسئلة وتغيير إجاباتك قبل التسليم.</li>
-    <li>بعد التسليم يعرض لك جُذيْر نتيجتك وتصحيح كل سؤال مع السبب.</li>
+    <li>بعد التسليم يعرض لك جُذيْر نتيجتك، ويرشدك إلى ما تحتاج إلى مراجعته.</li>
    </ul>
    <p class="small" id="prev"></p>
   </div>
@@ -104,31 +104,30 @@ table.data th,table.data td{border:2px solid #e0d2ad;padding:8px;text-align:cent
 
 <div class="modal" id="confirm"><div class="card"><h2>⚠️ انتبه</h2><p id="confirmTxt" style="font-size:19px"></p><button class="btn ghost" id="cBack">أعود للإجابة</button> <button class="btn gold" id="cGo">أسلّم الآن</button></div></div>
 
+<script src="../assets/gd-common.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 $$('.jzslot').forEach(s=>s.appendChild($('#jz').content.cloneNode(true)));
 let voice=null;function pv(){voice=speechSynthesis.getVoices().find(x=>/^ar/i.test(x.lang))||null;}
 if('speechSynthesis' in window){pv();speechSynthesis.onvoiceschanged=pv;}
-function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.speak(u);}
+function speak(t){var e=window.event,b=e&&e.target&&e.target.closest?e.target.closest('.say'):null;gdSpeak(t,b);}
 
-/* simple scene drawings */
-const pot=(x,soil)=>`<path d="M${x-40} 150h80l-10 50h-60z" fill="#c0703a" stroke="#7a3e17" stroke-width="3"/><rect x="${x-44}" y="142" width="88" height="12" rx="4" fill="${soil}"/>`;
-const sky=`<rect x="0" y="0" width="300" height="120" fill="#e6f4ff"/><rect x="0" y="120" width="300" height="100" fill="#8a5a33"/>`;
-const plant=(x,top,leaf)=>`<path d="M${x} 120V${top}" stroke="#3f8a3a" stroke-width="7"/><ellipse cx="${x-22}" cy="${top+22}" rx="22" ry="9" fill="${leaf}"/><ellipse cx="${x+22}" cy="${top+10}" rx="22" ry="9" fill="${leaf}"/><ellipse cx="${x-18}" cy="${top+48}" rx="18" ry="8" fill="${leaf}"/>`;
+/* scene drawings: shared art (assets/gd-common.js) */
+const ART=GDArt, arN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const num=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="15" fill="#f2b705" stroke="#9b7400" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="18" fill="#3b2406">${n}</text>`;
+const ground=(y,w)=>`<rect y="${y}" width="${w}" height="${220-y}" fill="#8a5a33"/><path d="M0 ${y+2}q30-8 60 0t60 0 60 0 60 0 60 0V${y-4}H0z" fill="#5fb04a"/>`;
 const SVG={
- parts:`<svg class="scene" viewBox="0 0 300 220">${sky}${plant(150,30,'#5fae4f')}<path d="M150 120v30M150 135l-22 22M150 135l22 22M150 150l-10 30M150 150l12 28" stroke="#e8d3a8" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M190 45h40M158 85h72M175 160h55" stroke="#9b7400" stroke-width="2" stroke-dasharray="4 3"/>${num(245,45,'١')}${num(245,85,'٢')}${num(245,160,'٣')}</svg>`,
- pots:`<svg class="scene" viewBox="0 0 300 220">${pot(80,'#d9b98a')}<path d="M80 145V60" stroke="#3f8a3a" stroke-width="6"/><ellipse cx="60" cy="80" rx="20" ry="8" fill="#5fae4f"/><ellipse cx="100" cy="70" rx="20" ry="8" fill="#5fae4f"/>${pot(220,'#4a2f1b')}<path d="M220 145V70" stroke="#3f8a3a" stroke-width="6"/><ellipse cx="200" cy="90" rx="20" ry="8" fill="#5fae4f"/><ellipse cx="240" cy="80" rx="20" ry="8" fill="#5fae4f"/><text x="245" y="125" font-size="22">💧</text><text x="220" y="35" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="17" fill="#1f5f3a">نبتة أ: تُسقى</text><text x="80" y="35" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="17" fill="#7a3e17">نبتة ب: لا تُسقى</text></svg>`,
- ruler:`<svg class="scene" viewBox="0 0 300 220"><rect x="40" y="20" width="34" height="180" fill="#ffe58a" stroke="#9b7400" stroke-width="2"/>${[0,2,4,6,8,10,12].map(c=>`<path d="M74 ${200-c*14}h-12" stroke="#3b2406" stroke-width="2"/><text x="58" y="${205-c*14}" text-anchor="end" font-family="Tajawal" font-size="12" fill="#3b2406">${c}</text>`).join('')}<text x="57" y="14" text-anchor="middle" font-family="Tajawal" font-size="13" font-weight="700">سم</text><rect x="90" y="196" width="190" height="6" fill="#7a3e17"/><path d="M180 200V88" stroke="#3f8a3a" stroke-width="6"/><ellipse cx="162" cy="100" rx="18" ry="7" fill="#5fae4f"/><ellipse cx="198" cy="94" rx="18" ry="7" fill="#5fae4f"/><path d="M74 88h106" stroke="#e67e22" stroke-width="2" stroke-dasharray="5 4"/></svg>`
+ parts:`<svg class="scene" viewBox="0 0 300 220">${ART.sky(300,120,96)}${ground(120,300)}${[[40,160],[90,200],[240,150],[270,195],[205,205]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="4" fill="#a87a4a" opacity=".6"/>`).join('')}${ART.plant(140,120,28,{pairs:2,size:1.25})}<g stroke-linecap="round" fill="none"><path d="M140 120C141 140 138 160 140 186" stroke="#7a4b20" stroke-width="7"/><path d="M140 120C141 140 138 160 140 186" stroke="#ecc994" stroke-width="4"/>${[[8,-26,30],[10,24,30],[32,-20,26],[34,18,26]].map(([b,c,d])=>`<path d="M140 ${120+b}q${c/2} ${d/3} ${c} ${d}" stroke="#7a4b20" stroke-width="4.5"/><path d="M140 ${120+b}q${c/2} ${d/3} ${c} ${d}" stroke="#ecc994" stroke-width="2"/>`).join('')}</g><path d="M180 46h55M147 101h88M166 160h69" stroke="#9b7400" stroke-width="2" stroke-dasharray="4 3"/>${num(252,46,'١')}${num(252,101,'٢')}${num(252,160,'٣')}</svg>`,
+ pots:`<svg class="scene" viewBox="0 0 300 220">${ART.sky(300,220)}<rect y="196" width="300" height="24" fill="#d9c7a0"/>${ART.plant(80,142,66,{pairs:2})}${ART.pot(80,140,'#d9b98a')}${ART.plant(220,142,66,{pairs:2})}${ART.pot(220,140,'#4a2f1b')}${ART.drop(258,112)}${ART.drop(270,94,.8)}<path d="M58 142l6 3M96 141l-5 4M76 143l8 1" stroke="#a88457" stroke-width="1.4"/>${ART.label(220,213,'نبتة أ: تُسقى كل يوم','#1f5f3a',15)}${ART.label(80,213,'نبتة ب: لا تُسقى','#7a3e17',15)}</svg>`,
+ ruler:`<svg class="scene" viewBox="0 0 300 220">${ART.sky(300,220)}<rect y="200" width="300" height="20" fill="#d9c7a0"/><rect x="38" y="20" width="36" height="184" rx="4" fill="#ffe58a" stroke="#9b7400" stroke-width="2"/>${Array.from({length:13},(_,c)=>`<path d="M74 ${200-c*14}h${c%2?-6:-12}" stroke="#3b2406" stroke-width="${c%2?1.3:2}"/>${c%2?'':`<text x="57" y="${205-c*14}" text-anchor="end" font-family="Tajawal" font-size="13" font-weight="900" fill="#3b2406">${arN(c)}</text>`}`).join('')}${ART.label(56,15,'سم','#3b2406',13)}<rect x="90" y="196" width="190" height="6" rx="3" fill="#7a3e17"/>${ART.plant(180,198,88,{pairs:2})}<path d="M74 88h106" stroke="#e67e22" stroke-width="2.5" stroke-dasharray="5 4"/></svg>`
 };
-
 /* Questions: answers are checked only after submission */
 const Q=[
  {id:'parts',type:'match',tag:'أجزاء النبات',scene:'parts',text:'انظر إلى الصورة: ما اسم كل جزء مرقَّم؟',
   rows:['رقم ١','رقم ٢','رقم ٣'],choices:['الجذور','الساق','الأوراق'],ans:[2,1,0],
   why:'١ الأوراق في الأعلى، ٢ الساق في الوسط، ٣ الجذور تحت التربة.'},
  {id:'absorb',type:'mc',tag:'وظيفة الجزء',text:'أيّ جزء من النبات يمتص الماء من التربة؟',
-  o:['الجذور','الأوراق','الزهرة الصناعية'],a:0,why:'الجذور تحت التربة، تمتص الماء وتثبّت النبات.'},
+  o:['الجذور','الأوراق','الساق'],a:0,why:'الجذور تحت التربة، تمتص الماء وتثبّت النبات.'},
  {id:'food',type:'mc',tag:'وظيفة الجزء',text:'أيّ جزء من النبات يصنع الغذاء؟',
   o:['الساق','الأوراق','الجذور'],a:1,why:'الأوراق مصنع الغذاء في النبات، تستعمل ضوء الشمس والهواء والماء.'},
  {id:'stem',type:'mc',tag:'وظيفة الجزء',text:'أيّ جزء يحمل الأوراق وينقل الماء إليها؟',
@@ -150,7 +149,16 @@ const Q=[
   o:['صحيحة','خاطئة: الجذور تنمو تحت التربة'],a:1,why:'الجذور تحت التربة؛ هناك تجد الماء وتثبّت النبات.'}
 ];
 
-const KEY='gd_assess_low_v1';
+const REV={parts:'عُد إلى الغرفة ١ «مَن في الصورة؟»: أين يكون كل جزء؟ في الأعلى، أم في الوسط، أم تحت التربة؟',
+absorb:'الغرفة ٢ «شارات الوظائف»: أيّ جزء يصل إلى الماء الموجود في التربة؟',
+food:'الغرفة ٢: أيّ جزء أخضر يعمل مثل مصنع صغير بضوء الشمس؟',
+stem:'الغرفة ٢: أيّ جزء يشبه المصعد والعمود في النبتة؟',
+needs:'الغرفة ٣ «حقيبة الاحتياجات»: تذكّر الأشياء الأربعة التي جعلت النبتة تنمو.',
+pots:'الغرفة ٣: ماذا تمتص الجذور من التربة؟ وأيّ النبتتين تجد جذورها ذلك؟',
+ruler:'الغرفة ٤ «دفتر المحقق»: تتبّع الخط البرتقالي من قمة النبتة حتى رقم المسطرة.',
+wilt:'الغرفة ٣: ماذا ينقص التربة الجافة؟ ومن يمتصه في النبتة؟',
+dark:'الغرفة ٤: ماذا حدث للنبتة المغطاة؟ وماذا تحتاج الأوراق لتصنع الغذاء؟',
+tf:'الغرفة ١: أين مكان الجذور في الصورة؟ فوق الخط الأخضر أم تحته؟'};const KEY='gd_assess_low_v1';
 let H=JSON.parse(localStorage.getItem(KEY)||'{"attempts":[]}');
 let A,cur=0,t0,timer,order;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -219,12 +227,17 @@ function finish(){
  H.attempts.push({score,pass,secs,date:new Date().toISOString().slice(0,10),detail:Object.fromEntries(Q.map((q,i)=>[q.id,res[i]]))});
  localStorage.setItem(KEY,JSON.stringify(H));
  const mm=`${secs/60|0}:${String(secs%60).padStart(2,'0')}`;
+ const fails=H.attempts.filter(x=>!x.pass).length, showKey=pass||fails>=2;
  $('#resTop').innerHTML=pass
   ?`<div style="font-size:60px">🏅</div><p class="score">${score} من 10</p><h2>${score*10}٪ – نجحت في تقييم الأكاديمية! 🎉</h2><p style="font-size:19px">تعرف أجزاء النبات ووظائفها وحاجاته. أنت جاهز للقضية الكبرى!</p><p class="small">الوقت: ${mm} • المحاولة رقم ${H.attempts.length}</p>`
-  :`<div style="font-size:60px">🔎</div><p class="score">${score} من 10</p><h2>${score*10}٪ – ${score>=5?'اقتربت!':'لا بأس، لنراجع الأدلة معًا.'} تحتاج إلى ٨ على الأقل</h2><p style="font-size:19px">راجع التصحيح بالأسفل، ثم عُد إلى غرف الأكاديمية أو حاول مرة أخرى. الأسئلة نفسها لكن بترتيب خيارات مختلف.</p><p class="small">الوقت: ${mm} • المحاولة رقم ${H.attempts.length}</p>`;
- $('#review').innerHTML=Q.map((q,i)=>`<div class="review ${res[i]?'ok':'no'}"><div class="q">${res[i]?'✅':'🟠'} ${i+1}. ${q.text}</div><div class="a">إجابتك: ${shown(q)}</div>${res[i]?'':`<div class="a"><b>الإجابة الصحيحة:</b> ${key(q)}</div>`}<div class="why">💡 ${q.why}</div></div>`).join('');
- $('#resBtns').innerHTML=pass
-  ?`<a class="btn gold" href="../case/index.html">🕵️ إلى قضية مزرعة البديع</a> <a class="btn ghost" href="../index.html">🏠 الرئيسية</a>`
+  :`<div style="font-size:60px">🔎</div><p class="score">${score} من 10</p><h2>${score*10}٪ – ${score>=5?'اقتربت!':'لا بأس، لنراجع الأدلة معًا.'} تحتاج إلى ٨ على الأقل</h2><p style="font-size:19px">${fails>=2?'راجع التصحيح بالأسفل مع معلمك، فهو سيساعدك.':'اتبع إرشاد جُذيْر بالأسفل، وعُد إلى الجزء الذي يحتاج إلى مراجعة، ثم حاول مرة أخرى. لديك محاولة ثانية.'}</p><p class="small">الوقت: ${mm} • المحاولة رقم ${H.attempts.length}</p>`;
+ $('#review').previousElementSibling.textContent=showKey?'🔍 تصحيح الأسئلة':'🧭 ما تحتاج إلى مراجعته';
+ $('#review').innerHTML=(showKey?'':'<p style="font-size:18px;margin:4px 0 10px">🔎 لن نكشف الإجابات الآن، لتكتشفها بنفسك في المحاولة القادمة. اتبع إرشاد جُذيْر لكل سؤال لم تُصبه:</p>')+Q.map((q,i)=>showKey
+  ?`<div class="review ${res[i]?'ok':'no'}"><div class="q">${res[i]?'✅':'🟠'} ${i+1}. ${q.text}</div><div class="a">إجابتك: ${shown(q)}</div>${res[i]?'':`<div class="a"><b>الإجابة الصحيحة:</b> ${key(q)}</div>`}<div class="why">💡 ${q.why}</div></div>`
+  :`<div class="review ${res[i]?'ok':'no'}"><div class="q">${res[i]?'✅':'🟠'} ${i+1}. ${q.text}</div>${res[i]?'':`<div class="why">🧭 ${REV[q.id]}</div>`}</div>`).join(''); $('#resBtns').innerHTML=pass
+  ?`<a class="btn gold" href="../case/index.html">🕵️ إلى قضية مزرعة البديع</a> ${score===10?`<a class="btn ghost" href="../evidence/index.html">🧳 تحدٍّ إضافي: حقيبة الأدلة</a>`:``} <a class="btn ghost" href="../index.html">🏠 الرئيسية</a>`
+  :fails>=2
+  ?`<p style="font-size:19px">حاولتَ مرتين، وهذا جهد رائع 👏. راجع التصحيح أعلاه مع معلمك، ثم انتقل إلى القضية بمساعدته.</p><a class="btn gold" href="../case/index.html">🧑‍🏫 إلى القضية بدعم المعلم</a> <a class="btn ghost" href="index.html">↩ عُد إلى الأكاديمية</a>`
   :`<button class="btn gold" id="retry">🔁 حاول مرة أخرى</button> <a class="btn ghost" href="index.html">↩ عُد إلى الأكاديمية</a>`;
  const r=$('#retry');if(r)r.onclick=begin;
  show('result');

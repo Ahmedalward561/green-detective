@@ -193,6 +193,7 @@ button{font-family:inherit;cursor:pointer}
  <button class="btn ghost" id="doneHome">↩ العودة إلى الغرف</button></p>
 </div></section>
 
+<script src="../assets/gd-common.js"></script>
 <script>
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -206,7 +207,7 @@ let auto=true;
 let arVoice=null;
 function pickVoice(){ const v=speechSynthesis.getVoices(); arVoice=v.find(x=>/^ar/i.test(x.lang))||null; }
 if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
-function speak(t){ if(!('speechSynthesis' in window))return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,'')); u.lang='ar-SA'; if(arVoice)u.voice=arVoice; u.rate=.9; speechSynthesis.speak(u); }
+function speak(t){var e=window.event,b=e&&e.target&&e.target.closest?e.target.closest('.say'):null;gdSpeak(t,b);}
 function bubbleSay(el,text,mood){ el.querySelector('.txt').innerHTML=text; el.classList.remove('ok','no'); if(mood)el.classList.add(mood); if(auto)speak(el.querySelector('.txt').textContent); }
 document.addEventListener('click',e=>{ const b=e.target.closest('.say'); if(b) speak(b.parentElement.querySelector('.txt').textContent); });
 

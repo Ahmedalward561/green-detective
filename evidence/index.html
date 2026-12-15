@@ -56,6 +56,7 @@ model-viewer{width:100%;height:420px;background:#e9f1e0;border-radius:22px;borde
 .medal{display:block;margin:6px auto;width:190px;height:190px}
 .small{font-size:15px;color:#666}
 @media (max-width:640px){.hero h1{font-size:23px}.hero .jz{width:70px;height:86px;flex-basis:70px}.bubble{font-size:17px}.opt{font-size:17px}model-viewer{height:320px}}
+.gdbadge{position:relative;display:block;margin:8px auto;width:190px;height:auto!important;animation:gdBadgeIn .9s cubic-bezier(.3,1.5,.5,1)}.gdbadge img{width:100%;display:block;filter:drop-shadow(0 8px 10px #0003)}.gdbadge span{position:absolute;left:14%;right:14%;top:73%;text-align:center;font-family:Tajawal,sans-serif;font-weight:900;font-size:19px;color:#3b2406;text-shadow:0 1px 0 #fff8}@keyframes gdBadgeIn{0%{transform:scale(.3) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.gdbadge{animation:none}}
 </style>
 </head>
 <body>
@@ -71,7 +72,7 @@ model-viewer{width:100%;height:420px;background:#e9f1e0;border-radius:22px;borde
 </template>
 
 <div class="wrap">
- <div class="hero"><span class="jzslot"></span>
+ <div class="hero"><span class="jzslot" data-jz="investigate"></span>
   <div><h1>🧳 حقيبة الأدلة – دفتر الأدلة</h1><p>المسار المتوسط • نتوقّع، ثم نلاحظ بالواقع المعزز، ثم نفسّر. في النهاية تنال شارة <b>«محقق ميداني»</b>.</p></div>
  </div>
  <div class="steps"><div class="step" id="st1">١ 🔮 توقّع</div><div class="step" id="st2">٢ 👀 لاحِظ (واقع معزز)</div><div class="step" id="st3">٣ 💡 فسّر</div></div>
@@ -111,7 +112,7 @@ model-viewer{width:100%;height:420px;background:#e9f1e0;border-radius:22px;borde
 
  <!-- 4 DONE -->
  <section class="screen center" id="done">
-  <svg class="medal" viewBox="0 0 220 220"><path d="M70 0h30l20 60h-30zM150 0h-30l-20 60h30z" fill="#8d5a2b"/><circle cx="110" cy="130" r="78" fill="#f2b705" stroke="#9b7400" stroke-width="6"/><circle cx="110" cy="130" r="60" fill="#fff8e6" stroke="#ffe680" stroke-width="4"/><text x="110" y="128" text-anchor="middle" font-size="54">🧳</text><text x="110" y="176" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="18" fill="#3b2406">محقق ميداني</text></svg>
+  <div class="medal gdbadge"><img src="../assets/art/badge-2.png" alt="شارة محقق ميداني"><span>محقق ميداني</span></div>
   <h1 style="color:var(--green);font-size:30px;margin:4px">نلتَ شارة «محقق ميداني» 🎉</h1>
   <div class="lens"><h2 style="color:var(--green)">🔗 ما الذي اكتشفته؟</h2>
    <div class="chain"><span>🌱 الجذور تمتص الماء</span><b>←</b><span>⏫ الساق تنقله</span><b>←</b><span>🍃 الأوراق تصنع الغذاء بالضوء والهواء والماء</span><b>←</b><span>📏 النبتة تنمو</span></div>
@@ -162,7 +163,7 @@ function renderPredict(){
  $('#predictList').innerHTML=LENSES.map(L=>`<div class="lens ${L.cls}"><h2>${L.title}</h2><div class="q">🔮 ${L.pred.q}</div>${L.pred.o.map((o,i)=>`<button class="opt ${S.pred[L.id]===i?'pick':''}" data-l="${L.id}" data-i="${i}">${o}</button>`).join('')}</div>`).join('');
  $('#toObserve').disabled=LENSES.some(L=>S.pred[L.id]===undefined);
 }
-$('#predictList').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;S.pred[b.dataset.l]=+b.dataset.i;save();renderPredict();});
+$('#predictList').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;S.pred[b.dataset.l]=+b.dataset.i;window.gdSfx&&gdSfx('tap');save();renderPredict();});
 $('#toObserve').onclick=()=>{S.stage='observe';save();go();};
 $('#toExplain').onclick=()=>{S.stage='explain';save();go();};
 
@@ -182,12 +183,12 @@ $('#explainList').addEventListener('click',e=>{
  const h=e.target.closest('.hint');
  if(h){const st=S.exp[h.dataset.l]=S.exp[h.dataset.l]||{};if(st[h.dataset.k+'H'])return;if(S.pts<=0){say('نفدت نقاط العدسة! فكّر جيدًا، أو اسأل معلمك.','no');return;}S.pts--;st[h.dataset.k+'H']=1;save();renderExplain();return;}
  const b=e.target.closest('.opt');if(!b)return;const L=LENSES.find(x=>x.id===b.dataset.l),k=b.dataset.k,P=L[k],i=+b.dataset.i;const st=S.exp[L.id]=S.exp[L.id]||{};
- if(i===P.a){st[k]=i;say(k==='obs'?'ملاحظة دقيقة! والآن فسّر ما رأيت.':'تفسير صحيح! 👏','ok');}
- else{(st[k+'W']=st[k+'W']||[]).push(i);say('ليس هذا. عُد إلى ما رأيته في الواقع المعزز، أو استخدم تلميحًا.','no');}
+ if(i===P.a){st[k]=i;window.gdSfx&&gdSfx('correct');say(k==='obs'?'ملاحظة دقيقة! والآن فسّر ما رأيت.':'تفسير صحيح! 👏','ok');}
+ else{(st[k+'W']=st[k+'W']||[]).push(i);window.gdSfx&&gdSfx('wrong');say('ليس هذا. عُد إلى ما رأيته في الواقع المعزز، أو استخدم تلميحًا.','no');}
  save();renderExplain();
  if(LENSES.every(L=>(S.exp[L.id]||{}).exp===L.exp.a))say('فسّرت العدسات الثلاث! اضغط «أنهيتُ التفسير» لتنال شارتك.','ok');
 });
-$('#toDone').onclick=()=>{S.stage='done';save();go();};
+$('#toDone').onclick=()=>{S.stage='done';save();go();window.gdSfx&&gdSfx('win');};
 $('#restart').onclick=()=>{if(!confirm('هل تريد إعادة النشاط من البداية؟ ستُمسح توقعاتك وإجاباتك في هذا الجهاز.'))return;localStorage.removeItem(KEY);S={pred:{},exp:{},pts:3,ord:{}};history.replaceState(null,'',location.pathname);go();};
 
 function go(){

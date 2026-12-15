@@ -1,36 +1,30 @@
-/* مختبر المحقق الأخضر – عناصر مشتركة: الصوت، وشخصية جُذيْر، وأدوات الرسم.
-   لا يجمع أي بيانات، ولا يتصل بأي خدمة خارجية. */
+/* مختبر المحقق الأخضر – عناصر مشتركة: الصوت، والمؤثرات، وشخصية جُذيْر، وأدوات الرسم.
+   الخصوصية: لا يجمع أي بيانات. النص الذي ليس له تسجيل جاهز فقط (مثل «حصلت على 7 من 10»)
+   يُرسل إلى خدمة «نطق» nutq.online لتوليد صوت جُذيْر، ولا يُرسل معه أي شيء عن التلميذ. */
 (function(){
 'use strict';
+const BASE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/[^/]*$/, '') : 'assets/';
 
-/* ================= 1) الصوت (قراءة النص بالعربية) =================
-   - يختار أوضح صوت عربي متاح على الجهاز (الأصوات الطبيعية Natural/Online أولًا).
-   - يحذف الرموز التعبيرية والأسهم قبل القراءة حتى لا تُقرأ بأسماء غريبة.
-   - يقسّم النص الطويل جملًا قصيرة (يمنع توقف Chrome في منتصف القراءة).
-   - سرعة أبطأ قليلًا ونبرة أعلى قليلًا لتناسب الأطفال.
-   - على iPad/iPhone: أول لمسة على الصفحة تفتح الصوت (قيد من Safari). */
+/* ================= 1) صوت جُذيْر =================
+   الترتيب: (أ) تسجيل جاهز من assets/audio (صوت «علي» من نطق، يعمل دون إنترنت)
+            (ب) توليد فوري من نطق للجمل المتغيرة (الصوت نفسه)
+            (ج) صوت الجهاز احتياطًا أخيرًا فقط. */
+const VOICE_CFG = { voice: 'ar-BH-AliNeural', pitch: 20, speed: -5 };
 const HAS = 'speechSynthesis' in window;
 let VOICE = null;
-function score(v){
-  let s = 0;
-  if (/natural|neural|online|enhanced|premium/i.test(v.name)) s += 8;
-  if (/google/i.test(v.name)) s += 4;
-  if (/(Zariyah|Salma|Fatima|Amany|Laila|Layla|Mariam|Noura|Hala|Sana|Maged|Hamed|Shakir|Tarik)/i.test(v.name)) s += 2;
-  if (/ar[-_](SA|BH|AE|KW|QA|OM|EG|JO)/i.test(v.lang)) s += 1;
-  if (v.localService === false) s += 1;
-  return s;
-}
 function pick(){
   if (!HAS) return;
   const ar = speechSynthesis.getVoices().filter(v => /^ar/i.test(v.lang));
-  ar.sort((a,b) => score(b) - score(a));
-  VOICE = ar[0] || null;
+  const sc = v => (/natural|neural|online|enhanced|premium/i.test(v.name)?8:0)+(/google/i.test(v.name)?4:0)+(v.localService===false?1:0);
+  ar.sort((a,b) => sc(b) - sc(a)); VOICE = ar[0] || null;
 }
-if (HAS){ pick(); speechSynthesis.addEventListener ? speechSynthesis.addEventListener('voiceschanged', pick) : (speechSynthesis.onvoiceschanged = pick); }
+if (HAS){ pick(); try{ speechSynthesis.addEventListener('voiceschanged', pick); }catch(e){} }
 
 function clean(t){
   return String(t||'')
-    .replace(/<[^>]+>/g,' ')
+    .replace(/<br\s*\/?>/gi,' ')
+    .replace(/<[^>]+>/g,'')
+    .replace(/&nbsp;/g,' ')
     .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,' ')
     .replace(/[«»"“”]/g,'')
     .replace(/[←→⬅➡⬆⬇↩↪⏫⏱✔✅🟠|•]/g,'، ')
@@ -53,39 +47,147 @@ function chunks(t){
   });
   return out;
 }
-let activeBtn = null;
-function mark(btn){ if (activeBtn) activeBtn.classList.remove('talking'); activeBtn = btn || null; if (activeBtn) activeBtn.classList.add('talking'); }
-function stop(){ if (HAS) speechSynthesis.cancel(); mark(null); }
-function speak(text, btn){
-  if (!HAS) return false;
-  const t = clean(text); if (!t) return false;
-  speechSynthesis.cancel();
-  if (!VOICE) pick();
-  const list = chunks(t);
-  mark(btn);
-  list.forEach((c, i) => {
-    const u = new SpeechSynthesisUtterance(c);
-    u.lang = VOICE ? VOICE.lang : 'ar-SA';
-    if (VOICE) u.voice = VOICE;
-    u.rate = 0.88; u.pitch = 1.08; u.volume = 1;
-    if (i === list.length - 1){ u.onend = () => mark(null); u.onerror = () => mark(null); }
-    speechSynthesis.speak(u);
+/* مفتاح ثابت لكل جملة: بلا تشكيل ولا مسافات ولا علامات ترقيم */
+function keyOf(s){
+  const n = String(s).replace(/[\u064B-\u0652\u0640\u0670]/g,'').replace(/[\s.,،؛:!؟?'"()\-]/g,'');
+  let h = 0x811c9dc5;
+  for (let i = 0; i < n.length; i++){ h ^= n.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return ('0000000' + h.toString(16)).slice(-8);
+}
+/* تسجيلات كل صفحة في ملف واحد: assets/audio/jz-<الصفحة>.json  (مفتاح الجملة ← صوت MP3 بترميز base64) */
+function pageId(){
+  const root = BASE.replace(/assets\/$/, '');
+  let rel = location.href.split(/[?#]/)[0];
+  rel = rel.indexOf(root) === 0 ? rel.slice(root.length) : rel.split('/').slice(-2).join('/');
+  if (rel === '' || /\/$/.test(rel)) rel += 'index.html';
+  return rel.replace(/\.html$/, '').replace(/\//g, '-');
+}
+let MANIFEST = null;
+fetch(BASE + 'audio/jz-' + pageId() + '.json').then(r => r.ok ? r.json() : {}).then(m => { MANIFEST = m || {}; }).catch(() => { MANIFEST = {}; });
+const clipCache = new Map();
+function clipUrl(k){
+  if (!clipCache.has(k)){
+    const bin = atob(MANIFEST[k]); const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    clipCache.set(k, URL.createObjectURL(new Blob([u8], {type:'audio/mpeg'})));
+  }
+  return clipCache.get(k);
+}
+const liveCache = new Map();
+function liveUrl(text){
+  if (liveCache.has(text)) return liveCache.get(text);
+  const ctl = ('AbortController' in window) ? new AbortController() : null;
+  const timer = setTimeout(() => ctl && ctl.abort(), 7000);
+  const pr = fetch('https://nutq.online/api/generate', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ text, voice: VOICE_CFG.voice, pitch: VOICE_CFG.pitch, speed: VOICE_CFG.speed }), signal: ctl ? ctl.signal : undefined })
+    .then(r => { clearTimeout(timer); if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(b => URL.createObjectURL(b))
+    .catch(e => { liveCache.delete(text); throw e; });
+  liveCache.set(text, pr);
+  return pr;
+}
+function srcFor(chunk){
+  const k = keyOf(chunk);
+  if (MANIFEST && MANIFEST[k]) return Promise.resolve(clipUrl(k));
+  return liveUrl(chunk);
+}
+
+const player = new Audio(); player.preload = 'auto';
+let queue = [], token = 0, activeBtn = null;
+function mark(btn){
+  if (activeBtn) activeBtn.classList.remove('talking');
+  activeBtn = btn || null; if (activeBtn) activeBtn.classList.add('talking');
+  document.documentElement.classList.toggle('gd-talking', !!btn || queue.length > 0);
+}
+function stop(){
+  token++; queue = [];
+  try { player.pause(); } catch(e){}
+  if (HAS) speechSynthesis.cancel();
+  mark(null); document.documentElement.classList.remove('gd-talking');
+}
+function synthSay(chunk, my){
+  return new Promise(res => {
+    if (!HAS || my !== token) return res();
+    if (!VOICE) pick();
+    const u = new SpeechSynthesisUtterance(chunk); u.lang = VOICE ? VOICE.lang : 'ar-SA'; if (VOICE) u.voice = VOICE;
+    u.rate = 0.88; u.pitch = 1.08; u.onend = u.onerror = () => res(); speechSynthesis.speak(u);
   });
+}
+function playUrl(url, my){
+  return new Promise((res, rej) => {
+    if (my !== token) return res();
+    player.onended = () => res(); player.onerror = () => rej(new Error('audio'));
+    player.src = url; player.currentTime = 0;
+    const p = player.play(); if (p && p.catch) p.catch(rej);
+  });
+}
+async function run(list, my, btn){
+  document.documentElement.classList.add('gd-talking');
+  const srcs = list.map(c => srcFor(c).catch(() => null));   // يبدأ التحميل مسبقًا للجمل كلها
+  for (let i = 0; i < list.length; i++){
+    if (my !== token) return;
+    let url = null; try { url = await srcs[i]; } catch(e){ url = null; }
+    if (my !== token) return;
+    if (url){ try { await playUrl(url, my); continue; } catch(e){} }
+    await synthSay(list[i], my);
+  }
+  if (my === token){ mark(null); document.documentElement.classList.remove('gd-talking'); }
+}
+function speak(text, btn){
+  const t = clean(text); if (!t) return false;
+  stop(); const my = token;
+  const list = chunks(t); queue = list.slice();
+  mark(btn); run(list, my, btn);
   return true;
 }
 /* فتح الصوت في Safari عند أول لمسة */
 let unlocked = false;
 function unlock(){
-  if (unlocked || !HAS) return; unlocked = true;
-  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch(e){}
+  if (unlocked) return; unlocked = true;
+  try { player.muted = true; const p = player.play(); if (p && p.catch) p.catch(()=>{}); player.pause(); player.muted = false; } catch(e){}
+  try { if (HAS){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch(e){}
+  try { ctx(); } catch(e){}
 }
 document.addEventListener('pointerdown', unlock, {once:true, capture:true});
-/* زر السماعة: يُظهر أنه يتكلم، والضغط مرة ثانية يوقف القراءة */
+/* زر السماعة: يتحرك أثناء الكلام، والضغط عليه مرة ثانية يوقفه */
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.say');
-  if (b && b === activeBtn && HAS && speechSynthesis.speaking){ e.stopImmediatePropagation(); stop(); }
+  if (b && b === activeBtn){ e.stopImmediatePropagation(); stop(); }
 }, true);
 window.addEventListener('pagehide', stop);
+
+/* ================= 1-ب) المؤثرات الصوتية (تُولَّد في المتصفح، بلا ملفات) ================= */
+let AC = null;
+function ctx(){ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+function note(f, t0, dur, type, vol, glide){
+  const a = ctx(), o = a.createOscillator(), g = a.createGain(), o2 = a.createOscillator(), g2 = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (glide) o.frequency.exponentialRampToValueAtTime(glide, t0 + dur);
+  o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2, t0);  // نغمة توافقية تعطي صوت «ماريمبا»
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.22, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  g2.gain.setValueAtTime(0.0001, t0); g2.gain.exponentialRampToValueAtTime((vol || 0.22) * 0.25, t0 + 0.01); g2.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.5);
+  o.connect(g).connect(a.destination); o2.connect(g2).connect(a.destination);
+  o.start(t0); o2.start(t0); o.stop(t0 + dur + 0.05); o2.stop(t0 + dur + 0.05);
+}
+function noise(t0, dur, from, to, vol){
+  const a = ctx(), n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * dur, a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const f = a.createBiquadFilter(), g = a.createGain(); f.type = 'bandpass'; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(from, t0); f.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  n.buffer = b; n.connect(f).connect(g).connect(a.destination); n.start(t0); n.stop(t0 + dur);
+}
+const SFX = {
+  tap(){ const t = ctx().currentTime; note(880, t, 0.07, 'sine', 0.12, 1200); },
+  correct(){ const t = ctx().currentTime; note(784, t, 0.18, 'triangle', 0.2); note(1175, t + 0.09, 0.32, 'triangle', 0.2); },
+  wrong(){ const t = ctx().currentTime; note(330, t, 0.16, 'sine', 0.16, 290); note(262, t + 0.13, 0.26, 'sine', 0.16, 233); },
+  stamp(){ const t = ctx().currentTime; noise(t, 0.12, 300, 120, 0.25); [523, 659, 784, 1047].forEach((f, i) => note(f, t + 0.08 + i * 0.07, 0.3, 'triangle', 0.16)); },
+  sparkle(){ const t = ctx().currentTime; [1568, 1976, 2349, 2637, 3136].forEach((f, i) => note(f, t + i * 0.05, 0.25, 'sine', 0.07)); },
+  whoosh(){ const t = ctx().currentTime; noise(t, 0.45, 400, 2800, 0.18); },
+  win(){ const t = ctx().currentTime; [[523,0],[659,.12],[784,.24],[1047,.36],[784,.52],[1047,.64]].forEach(([f, d]) => note(f, t + d, d > .6 ? .7 : .22, 'triangle', .2)); [2093, 2637, 3136].forEach((f, i) => note(f, t + .7 + i * .06, .4, 'sine', .06)); },
+  pop(){ const t = ctx().currentTime; note(600, t, 0.09, 'sine', 0.18, 1400); },
+  water(){ const t = ctx().currentTime; [0, .09, .2].forEach((d, i) => note(500 + i * 180, t + d, 0.12, 'sine', 0.12, 1300 + i * 200)); }
+};
+function sfx(name){ try { SFX[name] && SFX[name](); } catch(e){} }
 
 const css = document.createElement('style');
 css.textContent = '.say{transition:transform .15s}.say.talking{animation:gdTalk .7s ease-in-out infinite alternate;background:#2e8b57!important;color:#fff}' +
@@ -99,47 +201,52 @@ document.head.appendChild(css);
 
 window.gdSpeak = speak;
 window.gdStop = stop;
-window.gdVoiceName = () => VOICE ? VOICE.name + ' (' + VOICE.lang + ')' : null;
-
-/* ================= 2) شخصية «جُذيْر» (نسخة واحدة لكل الصفحات) ================= */
-const JZ = `<svg class="jz" viewBox="0 0 88 110" role="img" aria-label="جُذيْر">
- <ellipse cx="44" cy="105" rx="22" ry="3.6" fill="#000" opacity=".13"/>
- <path d="M35 84c-2 8-7 13-13 16M44 87c0 8-1 12-3 17M53 84c3 8 8 12 14 15" stroke="#7a4b20" stroke-width="4.6" fill="none" stroke-linecap="round"/>
- <path d="M27 96l-5 1M40 99l-3 3M63 96l5 1M31 92l-3-2M58 92l3-2" stroke="#b07a46" stroke-width="1.6" stroke-linecap="round"/>
- <path d="M44 17c16 0 26 13 26 30 0 21-11 35-26 41C29 82 18 68 18 47c0-17 10-30 26-30z" fill="#c98f55" stroke="#6b4423" stroke-width="3"/>
- <path d="M44 55c8 0 13 6 13 13 0 6-5 11-13 13-8-2-13-7-13-13 0-7 5-13 13-13z" fill="#e4b680"/>
- <path d="M25 66c3 1 5 1 7-1M63 68c-3 1-5 1-7-1" stroke="#a46d38" stroke-width="1.5" fill="none" stroke-linecap="round"/>
- <path d="M24 64c-5 2-8 6-9 10" stroke="#6b4423" stroke-width="3.6" fill="none" stroke-linecap="round"/>
- <circle cx="15" cy="75" r="3" fill="#c98f55" stroke="#6b4423" stroke-width="1.8"/>
- <g class="jz-glass">
-  <path d="M63 62c4 2 6 5 7 8" stroke="#6b4423" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-  <path d="M70 70l4-6" stroke="#5a3618" stroke-width="4.6" stroke-linecap="round"/>
-  <circle cx="78" cy="57" r="8.5" fill="#dff3ff" fill-opacity=".85" stroke="#b08a00" stroke-width="3.2"/>
-  <path d="M73.5 54.5a5.5 5.5 0 0 1 4.5-3.6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
-  <circle cx="70.5" cy="69.5" r="3" fill="#c98f55" stroke="#6b4423" stroke-width="1.8"/>
- </g>
- <path d="M18 33c4-14 14-21 26-21s22 7 26 21c-8-3-17-4-26-4s-18 1-26 4z" fill="#2e8b57" stroke="#1f5f3a" stroke-width="2.4" stroke-linejoin="round"/>
- <path d="M11 35c10-5 22-7 33-7s23 2 33 7c-2 3-6 4-9 3-7-2-16-3-24-3s-17 1-24 3c-3 1-7 0-9-3z" fill="#1f5f3a"/>
- <path d="M21 29c7-3 15-4 23-4s16 1 23 4" stroke="#f2b705" stroke-width="4" fill="none"/>
- <path d="M30 20c3-3 7-5 11-5" stroke="#5cc28a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>
- <path d="M44 12V4" stroke="#2f6b2a" stroke-width="2.4" stroke-linecap="round"/>
- <path d="M44 6c-6-5-12-3-13 1 5 3 10 2 13-1z" fill="#7cc576" stroke="#2f6b2a" stroke-width="1.5"/>
- <path d="M44 5c5-6 12-5 13-1-4 4-10 4-13 1z" fill="#8fd86f" stroke="#2f6b2a" stroke-width="1.5"/>
- <path d="M29 37q6-3 11 0M48 37q5-3 11 0" stroke="#5a3618" stroke-width="2.2" fill="none" stroke-linecap="round"/>
- <g class="jz-blink">
-  <ellipse cx="35" cy="46" rx="6.4" ry="7.4" fill="#fff" stroke="#6b4423" stroke-width="1.4"/>
-  <ellipse cx="53" cy="46" rx="6.4" ry="7.4" fill="#fff" stroke="#6b4423" stroke-width="1.4"/>
-  <circle cx="36" cy="47.5" r="3.7" fill="#2b1a0e"/><circle cx="54" cy="47.5" r="3.7" fill="#2b1a0e"/>
-  <circle cx="37.4" cy="46" r="1.4" fill="#fff"/><circle cx="55.4" cy="46" r="1.4" fill="#fff"/>
- </g>
- <ellipse cx="27.5" cy="56" rx="4" ry="2.6" fill="#f08f7a" opacity=".6"/><ellipse cx="60.5" cy="56" rx="4" ry="2.6" fill="#f08f7a" opacity=".6"/>
- <path d="M37 57.5q7 1.6 14 0q-1.5 8-7 8t-7-8z" fill="#9c3d2a" stroke="#4a2a12" stroke-width="2.2" stroke-linejoin="round"/>
- <path d="M40.5 62.5q3.5-2 7 0q-1.4 2.2-3.5 2.2t-3.5-2.2z" fill="#f2998a"/>
-</svg>`;
+window.gdChunks = s => chunks(clean(s));
+window.gdKey = keyOf;
+window.gdVoiceName = () => 'Nutq: ' + VOICE_CFG.voice + (VOICE ? ' | fallback: ' + VOICE.name : '');
+window.gdAudioReady = () => MANIFEST !== null;
+window.gdAudioInfo = () => ({ page: pageId(), clips: MANIFEST ? Object.keys(MANIFEST).length : null });
+/* ================= 2) شخصية «جُذيْر» =================
+   رسوم احترافية مولّدة بـ Google Gemini (7 تعابير) ومفرّغة الخلفية: assets/jz/*.png
+   تبقى داخل <svg class="jz"> حتى تعمل كل الأماكن السابقة كما هي (القوالب، ووسام الأكاديمية).
+   التعبير يتغير تلقائيًا: إجابة صحيحة ← فرح/اكتشاف، خطأ ← تشجيع، إنجاز ← احتفال. */
+const MOODS = ['master','wave','think','celebrate','encourage','investigate','discover'];
+const jzSrc = m => BASE + 'jz/' + (MOODS.indexOf(m) >= 0 ? m : 'master') + '.png';
+MOODS.forEach(m => { const im = new Image(); im.src = jzSrc(m); });
+const JZ = `<svg class="jz jz-pic" viewBox="0 0 88 110" role="img" aria-label="جُذيْر"><image class="jz-img" href="${jzSrc('master')}" x="0" y="0" width="88" height="110" preserveAspectRatio="xMidYMax meet"/></svg>`;
 window.GD_JZ = JZ;
 const tpl = document.getElementById('jz');
 if (tpl) tpl.innerHTML = JZ;
-
+function setMood(svg, m){
+  const im = svg && svg.querySelector('.jz-img'); if (!im) return;
+  const src = jzSrc(m); if (im.getAttribute('href') === src) return;
+  im.setAttribute('href', src);
+  svg.classList.remove('jz-pop'); void svg.getBoundingClientRect(); svg.classList.add('jz-pop');
+}
+let moodTimer = null;
+function liveJz(){ return [...document.querySelectorAll('svg.jz-pic')].filter(s => !s.closest('.medal')); }
+function homeMood(s){ const slot = s.closest('[data-jz]'); return slot ? slot.getAttribute('data-jz') : 'master'; }
+function mood(m, ms){
+  clearTimeout(moodTimer);
+  liveJz().forEach(s => setMood(s, m));
+  if (ms !== 0) moodTimer = setTimeout(() => liveJz().forEach(s => setMood(s, homeMood(s))), ms || 3200);
+}
+window.gdMood = mood;
+const SFX_MOOD = { correct: () => mood(Math.random() < .5 ? 'celebrate' : 'discover'), wrong: () => mood('encourage', 4000), stamp: () => mood('celebrate'), win: () => mood('celebrate', 0) };
+const sfx0 = sfx;
+window.gdSfx = n => { sfx0(n); try { SFX_MOOD[n] && SFX_MOOD[n](); } catch(e){} };
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-jz]').forEach(sl => sl.querySelectorAll('svg.jz-pic').forEach(s => setMood(s, sl.getAttribute('data-jz'))));
+});
+const css2 = document.createElement('style');
+css2.textContent = 'svg.jz-pic{overflow:visible}svg.jz-pic .jz-img{transform-box:fill-box;transform-origin:50% 100%;animation:jzIdle 3.6s ease-in-out infinite}' +
+ '@keyframes jzIdle{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2.5px) scale(1.015,.985)}}' +
+ 'html.gd-talking svg.jz-pic .jz-img{animation:jzTalk .42s ease-in-out infinite alternate}' +
+ '@keyframes jzTalk{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-3px) rotate(1.2deg)}}' +
+ 'svg.jz-pic.jz-pop{animation:jzPop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes jzPop{0%{transform:scale(.86)}100%{transform:scale(1)}}' +
+ '.medal svg.jz-pic .jz-img,.medal .jz-img{animation:none}' +
+ '@media (prefers-reduced-motion:reduce){svg.jz-pic .jz-img,svg.jz-pic{animation:none!important}}';
+document.head.appendChild(css2);
 /* ================= 3) أدوات رسم موحّدة للتقييمات ================= */
 const leaf = (x, y, len, ang, fill, stroke) => {
   fill = fill || '#5fae4f'; stroke = stroke || '#2c6b2a';

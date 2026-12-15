@@ -50,6 +50,7 @@ a-scene{position:fixed;inset:0}
 .medal{display:block;margin:4px auto;width:170px;height:170px}
 .waterbtn{font-size:22px}
 @media (max-width:640px){.ttl{font-size:15px}.chip{font-size:13px;padding:4px 7px}#hint .bub{font-size:15px}.panel h2{font-size:21px}.panel p,.opt{font-size:16px}#hint .jz{width:48px;height:60px;flex-basis:48px}}
+.gdbadge{position:relative;display:block;margin:8px auto;width:190px;height:auto!important;animation:gdBadgeIn .9s cubic-bezier(.3,1.5,.5,1)}.gdbadge img{width:100%;display:block;filter:drop-shadow(0 8px 10px #0003)}.gdbadge span{position:absolute;left:14%;right:14%;top:73%;text-align:center;font-family:Tajawal,sans-serif;font-weight:900;font-size:19px;color:#3b2406;text-shadow:0 1px 0 #fff8}@keyframes gdBadgeIn{0%{transform:scale(.3) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.gdbadge{animation:none}}
 </style>
 </head>
 <body>
@@ -104,7 +105,7 @@ let voice=null;function pv(){voice=speechSynthesis.getVoices().find(x=>/^ar/i.te
 if('speechSynthesis' in window){pv();speechSynthesis.onvoiceschanged=pv;}
 function speak(t){var e=window.event,b=e&&e.target&&e.target.closest?e.target.closest('.say'):null;gdSpeak(t,b);}
 let AC=null;function beep(f=660,d=.12,type='sine',v=.12){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d);}catch(e){}}
-const good=()=>{beep(660);setTimeout(()=>beep(880),110);},bad=()=>beep(220,.2,'triangle');
+const good=()=>{if(window.gdSfx)return gdSfx('correct');beep(660);setTimeout(()=>beep(880),110);},bad=()=>window.gdSfx?gdSfx('wrong'):beep(220,.2,'triangle');
 function say(t){$('#hint .txt').innerHTML=t;}
 document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b)speak(b.parentElement.querySelector('.txt, .speak-src')?.textContent||'');});
 
@@ -147,9 +148,11 @@ AFRAME.registerComponent('soilworld',{init(){
  const el=this.el,sc=el.sceneEl,o=el.object3D;
  /* sky */
  const sky=document.createElement('a-sky');sky.setAttribute('radius',30);sky.setAttribute('material',{src:skyCanvas(),fog:false});sc.appendChild(sky);
+ /* صورة 360° حقيقية لباطن التربة (مولّدة بـ Google Gemini) تحلّ محل الخلفية المرسومة عند تحميلها */
+ const pano=new Image();pano.onload=()=>{sky.setAttribute('material',{src:pano,fog:false,color:'#fff'});sky.setAttribute('rotation','0 -90 0');};pano.src='../assets/art/soil360.jpg';
  /* soil grains (instanced) */
- const geo=new THREE.DodecahedronGeometry(1,0);const mat=new THREE.MeshStandardMaterial({roughness:1,flatShading:true});
- const N=340,inst=new THREE.InstancedMesh(geo,mat,N);const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3(),col=new THREE.Color();
+ const geo=new THREE.IcosahedronGeometry(1,2);{const pa=geo.attributes.position,v=new THREE.Vector3();for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);const n=1+.13*Math.sin(v.x*5.1)*Math.cos(v.y*4.3+v.z*3.7);v.multiplyScalar(n);pa.setXYZ(i,v.x,v.y,v.z);}geo.computeVertexNormals();}const mat=new THREE.MeshStandardMaterial({roughness:.95});
+ const N=170,inst=new THREE.InstancedMesh(geo,mat,N);const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3(),col=new THREE.Color();
  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;let k=0;
  while(k<N){p.set((rnd()-.5)*28,(rnd()-.5)*20,(rnd()-.5)*28);const d=p.length();if(d<2.6||d>14)continue;
   if(ZONES.some(z=>p.distanceTo(new THREE.Vector3(...z.pos))<1.6))continue;
@@ -157,21 +160,22 @@ AFRAME.registerComponent('soilworld',{init(){
   col.setHSL(.07+rnd()*.04,.25+rnd()*.3,.22+rnd()*.25);inst.setColorAt(k,col);k++;}
  o.add(inst);
  /* roots as tubes */
- const rootMat=()=>{const mm=new THREE.MeshStandardMaterial({color:'#ead6ad',roughness:.8});ROOT_MATS.push(mm);return mm;};
+ const RTEX=(()=>{const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,512,64);for(let i=0;i<140;i++){x.strokeStyle='rgba(120,85,40,'+(.05+rnd()*.16)+')';x.lineWidth=.6+rnd()*1.8;const y=rnd()*64;x.beginPath();x.moveTo(rnd()*512,y);x.lineTo(rnd()*512,y+(rnd()-.5)*3);x.stroke();}for(let i=0;i<26;i++){x.fillStyle='rgba(150,105,55,.18)';x.beginPath();x.ellipse(rnd()*512,rnd()*64,2+rnd()*6,1+rnd()*2,0,0,7);x.fill();}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,1);return t;})();
+ const rootMat=()=>{const mm=new THREE.MeshStandardMaterial({color:'#ead6ad',roughness:.75,map:RTEX,bumpMap:RTEX,bumpScale:.04});ROOT_MATS.push(mm);return mm;};
  const tube=(pts,r)=>{const cu=new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a)));const t=new THREE.Mesh(new THREE.TubeGeometry(cu,48,r,10,false),rootMat());o.add(t);return cu;};
  tube([[0,12,-4.6],[0,5,-4.6],[0.2,1,-4.5],[-0.1,-3,-4.7],[0.1,-9,-4.8]],.42);
  tube([[0.1,0.6,-4.5],[1.6,0,-3.2],[3.4,-0.4,-1.3],[4.8,-1.2,0.4],[6.5,-2.4,1.6]],.2);
  tube([[-0.1,-0.4,-4.6],[-1.8,-0.9,-3.2],[-3.6,-1.2,-1.0],[-5,-2,0.6],[-6.8,-3,1.8]],.2);
  tube([[0,3,-4.6],[-1.5,2.3,-6],[-3,1.2,-8]],.14);tube([[0,-5,-4.7],[1.8,-6,-6.5],[3,-7.5,-8]],.14);
  /* root hairs on the main root, facing the camera */
- const hg=new THREE.CylinderGeometry(.012,.012,1,5);hg.translate(0,.5,0);const hm=new THREE.MeshStandardMaterial({color:'#fff4dc',roughness:.7});ROOT_MATS.push(hm);
- const NH=220;HAIRS=new THREE.InstancedMesh(hg,hm,NH);
- for(let i=0;i<NH;i++){const y=-1.6+rnd()*3.4,a=rnd()*Math.PI*2;const len=.35+rnd()*.45;
+ const hg=new THREE.CylinderGeometry(.003,.011,1,5);hg.translate(0,.5,0);const hm=new THREE.MeshStandardMaterial({color:'#fffaf0',roughness:.6,transparent:true,opacity:.88,emissive:'#5a4a30',emissiveIntensity:.25});ROOT_MATS.push(hm);
+ const NH=360;HAIRS=new THREE.InstancedMesh(hg,hm,NH);
+ for(let i=0;i<NH;i++){const y=-1.6+rnd()*3.4,a=rnd()*Math.PI*2;const len=.22+rnd()*.42;
   const base=new THREE.Vector3(Math.cos(a)*.4,y,-4.55+Math.sin(a)*.4);const dir=new THREE.Vector3(Math.cos(a),(rnd()-.5)*.5,Math.sin(a)).normalize();
   q.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);s.set(1,len,1);m.compose(base,q,s);HAIRS.setMatrixAt(i,m);}
  o.add(HAIRS);
  /* water droplets near the hairs */
- const dg=new THREE.SphereGeometry(.06,10,8),dm=new THREE.MeshStandardMaterial({color:'#5aa9e6',transparent:true,opacity:.85,roughness:.1});
+ const dg=new THREE.SphereGeometry(.06,10,8),dm=new THREE.MeshStandardMaterial({color:'#7cc4f5',transparent:true,opacity:.8,roughness:.05,metalness:.1,emissive:'#2a6fa8',emissiveIntensity:.35});
  for(let i=0;i<26;i++){const d=new THREE.Mesh(dg,dm);const a=rnd()*Math.PI*2;d.position.set(Math.cos(a)*(.9+rnd()*.8),-1.4+rnd()*3,-4.55+Math.sin(a)*(.9+rnd()*.8));d.scale.setScalar(.7+rnd()*1.2);o.add(d);}
  /* air bubbles (clickable entities) */
  const bubbles=[[3.9,-0.1,-1.1],[4.4,0.5,0.3],[3.6,-0.9,0.6],[4.9,-0.6,-0.4],[4.2,0.9,-0.8],[3.5,0.2,1.2],[5.0,0.3,0.9],[4.0,-1.4,-0.3]];
@@ -296,8 +300,8 @@ function openChallenge(){
   $('#c4').insertAdjacentHTML('beforeend','<div class="rule">🌱 الجذور تحتاج إلى الماء <u>والهواء</u> معًا</div><p class="center"><button class="btn gold" id="toDone">🏅 استلم شارتي</button></p>');
   $('#toDone').onclick=done;}))));
 }
-function done(){S.done=true;save();refreshChips();
- openPanel(`<div class="center"><svg class="medal" viewBox="0 0 220 220"><path d="M70 0h30l20 60h-30zM150 0h-30l-20 60h30z" fill="#1f5f3a"/><circle cx="110" cy="130" r="78" fill="#f2b705" stroke="#9b7400" stroke-width="6"/><circle cx="110" cy="130" r="60" fill="#fff8e6" stroke="#ffe680" stroke-width="4"/><text x="110" y="128" text-anchor="middle" font-size="54">🕳️</text><text x="110" y="176" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="18" fill="#3b2406">محقق خبير</text></svg>
+function done(){S.done=true;save();window.gdSfx&&gdSfx('win');refreshChips();
+ openPanel(`<div class="center"><div class="medal gdbadge"><img src="../assets/art/badge-3.png" alt="شارة محقق خبير"><span>محقق خبير</span></div>
  <h2>نلتَ شارة «محقق خبير» 🎉</h2>
  <p>اكتشفت: الشعيرات الجذرية تزيد الامتصاص، والجذور تحتاج إلى الهواء، والري الزائد قد يسبب الذبول مثل العطش تمامًا.</p>
  <p><b>نصيحة المحقق:</b> قبل أن تحكم على نبتة ذابلة، افحص التربة والجذور والساق والأوراق. ستحتاج هذا في <b>قضية مزرعة البديع</b>!</p>

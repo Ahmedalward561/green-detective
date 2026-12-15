@@ -1,12 +1,160 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مختبر المحقق الأخضر</title>
-<style>body{font-family:Tahoma,sans-serif;background:#fff8e6;color:#1d2b22;text-align:center;padding:20px}h1{color:#1f5f3a}
-a.b{display:inline-block;background:#1f5f3a;color:#fff;text-decoration:none;padding:14px 22px;border-radius:16px;font-size:20px;margin:8px}</style></head>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر المحقق الأخضر – لغز مزرعة البديع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--green:#1f5f3a;--green2:#2e8b57;--gold:#f2b705;--cream:#fff8e6;--ink:#1d2b22;--soil:#7a4b12}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;color:var(--ink);background:var(--cream)}
+body{background:radial-gradient(circle at 12% 8%,#fff 0,#fff8e6 38%,#f1e6c8 100%) fixed;min-height:100vh}
+button,input{font-family:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:14px 14px 34px}
+.hero{position:relative;overflow:hidden;display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,#2e8b57,#1f5f3a 70%);color:#fff;border-radius:30px;padding:20px 22px;box-shadow:0 8px 0 #123b24}
+.hero::after{content:'';position:absolute;inset:auto -40px -60px auto;width:260px;height:160px;border-radius:50%;background:#ffffff14;pointer-events:none}
+.hero .jzbox{flex:0 0 120px;width:120px;height:146px;background:#fff8e6;border-radius:26px;padding:8px;box-shadow:inset 0 -6px 0 #f1e3bd}
+.hero .jz{width:100%;height:100%}
+.hero h1{margin:0;font-size:34px;font-weight:900;line-height:1.25}
+.hero p{margin:6px 0 0;font-size:19px;line-height:1.6}
+.goal{display:inline-block;margin-top:8px;background:#ffffff22;border:2px dashed #ffe58a;border-radius:16px;padding:6px 12px;font-size:16px}
+h2.sec{font-size:24px;color:var(--green);margin:22px 4px 10px;display:flex;align-items:center;gap:8px}
+h2.sec .n{background:var(--gold);color:#3b2406;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-size:20px;flex:0 0 36px}
+.card{background:#fff;border:4px solid #e8dcc0;border-radius:24px;padding:16px 18px;box-shadow:0 6px 0 #e0d2ad}
+.btn{display:inline-block;background:var(--green);color:#fff;border:0;border-radius:18px;padding:12px 20px;font-size:20px;font-weight:900;box-shadow:0 5px 0 #123b24;text-decoration:none;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #123b24}
+.btn.gold{background:var(--gold);color:#3b2406;box-shadow:0 5px 0 #9b7400}
+.btn.ghost{background:#fff;color:var(--green);border:3px solid var(--green);box-shadow:none}
+.diag{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.diag .txt{flex:1 1 320px;font-size:19px;line-height:1.7}
+.scorebox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:20px;font-weight:900}
+.scorebox input{width:96px;font-size:26px;font-weight:900;text-align:center;border:3px solid var(--gold);border-radius:16px;padding:6px;color:var(--green)}
+.msg{margin-top:10px;font-size:19px;font-weight:700;min-height:28px}
+.msg.no{color:#b3541e}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.path{position:relative;background:#fff;border:4px solid #e8dcc0;border-radius:26px;padding:0 0 14px;box-shadow:0 6px 0 #e0d2ad;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+.path .art{height:118px;display:block;width:100%}
+.path .body{padding:10px 16px 0;flex:1}
+.path .lvl{display:inline-block;font-size:15px;font-weight:900;border-radius:12px;padding:2px 10px;color:#fff}
+.path h3{margin:6px 0 2px;font-size:23px}
+.path p{margin:4px 0;font-size:17px;line-height:1.6}
+.path .range{font-size:15px;color:#6b5b3a;font-weight:700}
+.path .acts{padding:8px 16px 0;display:flex;gap:8px;flex-wrap:wrap}
+.path .acts .btn{font-size:17px;padding:10px 14px}
+.path.rec{border-color:var(--gold);box-shadow:0 0 0 5px #ffe58a,0 6px 0 #e0d2ad;transform:translateY(-3px)}
+.path.rec::before{content:'⭐ مسارك المقترح';position:absolute;top:10px;left:10px;background:var(--gold);color:#3b2406;font-weight:900;border-radius:12px;padding:3px 10px;font-size:15px;z-index:2}
+.prog{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:14px;font-weight:900;border-radius:10px;padding:2px 8px;background:#f2ecdb;color:#7a6a48}
+.chip.on{background:#e5f6e5;color:#14502c}
+.case{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#fff7dc,#fff);border-color:var(--gold)}
+.case .ic{font-size:64px}
+.case .t{flex:1 1 300px}
+.case h3{margin:0;font-size:25px;color:var(--soil)}
+.case p{margin:6px 0;font-size:18px;line-height:1.6}
+.lock{font-size:16px;color:#7a5a00;background:#fff3c4;border-radius:12px;padding:6px 10px;display:inline-block}
+details.teacher{margin-top:22px}
+details.teacher summary{font-size:19px;font-weight:900;color:var(--green);cursor:pointer}
+details.teacher ul{font-size:17px;line-height:2}
+.small{font-size:15px;color:#666}
+.say{background:var(--gold);border:0;border-radius:50%;width:40px;height:40px;font-size:19px;cursor:pointer;box-shadow:0 3px 0 #9b7400;vertical-align:middle}
+@media (max-width:640px){.hero{flex-direction:column;text-align:center}.hero h1{font-size:26px}.hero .jzbox{width:96px;height:118px;flex-basis:auto}}
+</style>
+</head>
 <body>
-<h1>🔎 مختبر المحقق الأخضر – لغز مزرعة البديع</h1>
-<p>درس «النباتات وأجزاؤها» – العلوم – الصف الثالث الابتدائي</p>
-<a class="b" href="case/index.html">قضية مزرعة البديع (الواقع المعزز)</a>
-<a class="b" href="case/cards.html">بطاقات القضايا</a>
-<p style="color:#666">الأنشطة الأخرى قيد الإعداد.</p>
-</body></html>
+<div class="wrap">
+ <header class="hero">
+  <div class="jzbox"><span class="jzslot"></span></div>
+  <div>
+   <h1>🔎 مختبر المحقق الأخضر<br>لغز مزرعة البديع</h1>
+   <p>مرحبًا يا محقق! أنا <b>جُذيْر</b>. نباتات مزرعة البديع ضعيفة النمو، ونحتاج إلى محقق يعرف أجزاء النبات ووظائفها ليكشف السبب. <button class="say" aria-label="استمع" data-say="مرحبًا يا محقق! أنا جذير. نباتات مزرعة البديع ضعيفة النمو، ونحتاج إلى محقق يعرف أجزاء النبات ووظائفها ليكشف السبب. ابدأ بالاختبار القصير، ثم اكتب عدد إجاباتك الصحيحة، وسأدلّك على مسارك.">🔊</button></p>
+   <span class="goal">🎯 هدفنا: أن تحلّل أسباب ضعف نمو النبات في ضوء وظائف أجزائه.</span>
+  </div>
+ </header>
+
+ <h2 class="sec"><span class="n">١</span> اختبار المحقق القصير</h2>
+ <div class="card diag">
+  <div class="txt">أجب عن <b>٢٠ سؤالًا</b> قصيرًا لنعرف من أين تبدأ. بعد الإرسال اكتب هنا <b>عدد إجاباتك الصحيحة</b>.
+   <div class="scorebox"><label for="score">إجاباتي الصحيحة:</label><input id="score" type="number" inputmode="numeric" min="0" max="20" placeholder="؟"> <span>من ٢٠</span> <button class="btn gold" id="go">دُلّني على مساري ←</button></div>
+   <div class="msg" id="msg"></div>
+  </div>
+  <a class="btn" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=tTdhAhPj0UabLwJuy1DIQs7YpHQ2jO1FlF6eeCOVnUVUQVpPSFJJU1gxREQ0Q0UzRTZHMUZPVkpOUS4u" target="_blank" rel="noopener">📝 افتح الاختبار</a>
+ </div>
+
+ <h2 class="sec"><span class="n">٢</span> مسارات التدريب</h2>
+ <div class="paths" id="paths"></div>
+
+ <h2 class="sec"><span class="n">٣</span> القضية الكبرى</h2>
+ <div class="card case">
+  <div class="ic">🕵️</div>
+  <div class="t"><h3>قضية مزرعة البديع (الواقع المعزز)</h3>
+   <p>افحص نباتات المزرعة بالكاميرا، واجمع الأدلة، وحدّد الجزء المتضرر وسبب ضعف النمو.</p>
+   <span class="lock" id="caseNote">🔒 ننصحك أن تنجح أولًا في تقييم مسارك (٨ من ١٠).</span></div>
+  <a class="btn gold" href="case/index.html">ابدأ القضية ←</a>
+ </div>
+
+ <details class="teacher card">
+  <summary>🧑‍🏫 للمعلم: كل الروابط وإعادة التقدم</summary>
+  <ul>
+   <li>المسار المنخفض: <a href="academy/index.html">أكاديمية المحققين الصغار</a> • <a href="academy/assessment.html">تقييمه</a></li>
+   <li>المسار المتوسط: <a href="evidence/index.html">حقيبة الأدلة (دفتر الأدلة)</a> • <a href="https://mywebar.com/p/Project_4_353kmru5i7" target="_blank" rel="noopener">تجربة MyWebAR</a> • <a href="evidence/assessment.html">تقييمه</a></li>
+   <li>المسار المرتفع: <a href="journey/index.html">رحلة تحت التربة (360°)</a> • <a href="journey/assessment.html">تقييمه</a></li>
+   <li>النشاط الرئيس: <a href="case/index.html">قضية مزرعة البديع</a> • <a href="case/cards.html">بطاقات القضايا للطباعة</a></li>
+  </ul>
+  <p class="small">🔐 لا يجمع الموقع أي بيانات شخصية. التقدم يُحفظ في هذا الجهاز فقط، ويمكن مسحه قبل أن يستخدمه تلميذ آخر.</p>
+  <button class="btn ghost" id="reset">🧹 مسح تقدم هذا الجهاز</button>
+ </details>
+ <p class="small" style="text-align:center;margin-top:18px">درس «النباتات وأجزاؤها» • العلوم • الصف الثالث الابتدائي</p>
+</div>
+
+<script src="assets/gd-common.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$$('.jzslot').forEach(s=>s.innerHTML=GD_JZ);
+document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b)gdSpeak(b.dataset.say,b);});
+const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const passed=k=>{const h=get(k);return !!(h&&h.attempts&&h.attempts.some(a=>a.pass));};
+const tried=k=>{const h=get(k);return !!(h&&h.attempts&&h.attempts.length);};
+
+/* رسوم بطاقات المسارات (SVG بسيط بألوان الهوية) */
+const ART={
+ low:`<svg class="art" viewBox="0 0 300 118" preserveAspectRatio="xMidYMid slice"><rect width="300" height="118" fill="#dff1ff"/><rect y="84" width="300" height="34" fill="#8a5a33"/><path d="M0 86q25-8 50 0t50 0 50 0 50 0 50 0 50 0V80H0z" fill="#5fb04a"/><g transform="translate(70 18)"><rect width="46" height="46" rx="10" fill="#f2b705" stroke="#9b7400" stroke-width="3"/><text x="23" y="33" text-anchor="middle" font-size="26">🧩</text></g><g transform="translate(126 26)"><rect width="46" height="46" rx="10" fill="#7cc576" stroke="#2f6b2a" stroke-width="3"/><text x="23" y="33" text-anchor="middle" font-size="26">🏅</text></g><g transform="translate(182 18)"><rect width="46" height="46" rx="10" fill="#ffd9a8" stroke="#b5651d" stroke-width="3"/><text x="23" y="33" text-anchor="middle" font-size="26">🎒</text></g></svg>`,
+ mid:`<svg class="art" viewBox="0 0 300 118" preserveAspectRatio="xMidYMid slice"><rect width="300" height="118" fill="#fbeedd"/><rect y="88" width="300" height="30" fill="#d9c7a0"/><g transform="translate(100 30)"><rect width="100" height="62" rx="12" fill="#8d5a2b" stroke="#4a2712" stroke-width="3"/><rect x="36" y="-10" width="28" height="14" rx="5" fill="none" stroke="#4a2712" stroke-width="5"/><circle cx="25" cy="31" r="12" fill="#bfe3ff" stroke="#f2b705" stroke-width="3"/><circle cx="50" cy="31" r="12" fill="#fff3b0" stroke="#f2b705" stroke-width="3"/><circle cx="75" cy="31" r="12" fill="#e7d4f3" stroke="#f2b705" stroke-width="3"/></g><path d="M222 30l14-8v34l-14-8z" fill="#1f5f3a"/><rect x="234" y="18" width="38" height="44" rx="8" fill="none" stroke="#1f5f3a" stroke-width="4"/></svg>`,
+ high:`<svg class="art" viewBox="0 0 300 118" preserveAspectRatio="xMidYMid slice"><rect width="300" height="118" fill="#4a2e18"/><g fill="#6b4423">${[[30,20],[80,70],[140,30],[220,80],[270,25],[190,15],[110,95]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="7"/>`).join('')}</g><path d="M150 0C152 30 146 60 150 118M150 40q-40 20-70 50M150 60q40 18 74 46" stroke="#ecc994" stroke-width="6" fill="none" stroke-linecap="round"/><g fill="#bfe3ff" stroke="#fff">${[[96,62],[200,76],[128,96]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g><circle cx="244" cy="40" r="18" fill="none" stroke="#f2b705" stroke-width="4"/><text x="244" y="47" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="15" fill="#f2b705">360°</text></svg>`
+};
+const PATHS=[
+ {id:'low',lvl:'المسار ١',color:'#2e8b57',name:'أكاديمية المحققين الصغار',type:'لعبة تفاعلية',range:'من ٠ إلى ٤ إجابات صحيحة • أقل من ٢٥٪',desc:'أربع غرف تتعلّم فيها أجزاء النبات ووظائفها وحاجاته، مع تلميحات وقراءة صوتية.',href:'academy/index.html',assess:'academy/assessment.html',key:'gd_assess_low_v1',
+  prog:()=>{const s=get('gd_academy_v1')||[];const n=s.filter(Boolean).length;return [`الأختام: ${n} من ٤`,n===4];}},
+ {id:'mid',lvl:'المسار ٢',color:'#b5651d',name:'حقيبة الأدلة',type:'واقع معزز WebAR',range:'من ٥ إلى ١٥ إجابة صحيحة • من ٢٥٪ إلى ٧٥٪',desc:'تتوقّع، ثم تفتح حقيبة الأدلة في غرفتك بالواقع المعزز، ثم تفسّر ما لاحظته.',href:'evidence/index.html',assess:'evidence/assessment.html',key:'gd_assess_mid_v1',
+  prog:()=>{const s=get('gd_evidence_v1')||{};const m={predict:'التوقّع',observe:'الملاحظة',explain:'التفسير',done:'أنهيت النشاط'};return [s.stage?`المرحلة: ${m[s.stage]}`:'لم تبدأ',s.stage==='done'];}},
+ {id:'high',lvl:'المسار ٣',color:'#6a1b9a',name:'رحلة تحت التربة',type:'جولة 360°',range:'من ١٦ إلى ٢٠ إجابة صحيحة • أكثر من ٧٥٪',desc:'تدخل التربة وتحقق في الشعيرات الجذرية وجيوب الهواء والري الزائد، ثم تحل تحدي النبتتين.',href:'journey/index.html',assess:'journey/assessment.html',key:'gd_assess_high_v1',
+  prog:()=>{const s=get('gd_journey_v1')||{};const z=(s.z||[]).filter(Boolean).length;return [s.done?'أنهيت الرحلة':`المناطق: ${z} من ٣`,!!s.done];}}
+];
+function pathFor(n){return n<=4?'low':n<=15?'mid':'high';}
+function render(){
+ const hub=get('gd_hub_v1')||{};
+ $('#paths').innerHTML=PATHS.map(p=>{const [pt,pd]=p.prog();const ps=passed(p.key),tr=tried(p.key);
+  return `<div class="path ${hub.path===p.id?'rec':''}" id="p-${p.id}">${ART[p.id]}<div class="body"><span class="lvl" style="background:${p.color}">${p.lvl} • ${p.type}</span><h3 style="color:${p.color}">${p.name}</h3><p>${p.desc}</p><div class="range">🎯 ${p.range}</div>
+   <div class="prog"><span class="chip ${pd?'on':''}">${pd?'✔ ':''}${pt}</span><span class="chip ${ps?'on':''}">${ps?'✔ نجحت في التقييم':tr?'التقييم: حاول مرة أخرى':'التقييم: لم يبدأ'}</span></div></div>
+   <div class="acts"><a class="btn" href="${p.href}">ابدأ ←</a><a class="btn ghost" href="${p.assess}">📝 التقييم</a></div></div>`;}).join('');
+ const any=PATHS.some(p=>passed(p.key));
+ $('#caseNote').innerHTML=any?'✅ نجحت في تقييم مسارك. أنت جاهز للقضية!':'🔒 ننصحك أن تنجح أولًا في تقييم مسارك (٨ من ١٠).';
+ if(hub.score!==undefined&&$('#score').value==='')$('#score').value=hub.score;
+}
+$('#go').onclick=()=>{
+ const v=$('#score').value.trim(), n=Number(v);
+ const m=$('#msg');m.className='msg';
+ if(v===''||!Number.isInteger(n)||n<0||n>20){m.classList.add('no');m.textContent='اكتب عددًا صحيحًا من ٠ إلى ٢٠.';return;}
+ const id=pathFor(n), p=PATHS.find(x=>x.id===id);
+ localStorage.setItem('gd_hub_v1',JSON.stringify({score:n,path:id}));
+ m.innerHTML=`⭐ ${String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])} من ٢٠ ←مسارك المقترح: <b>${p.name}</b>`;
+ render(); gdSpeak(`أحسنت! حصلت على ${n} من 20. مسارك المقترح: ${p.name}. اضغط ابدأ في بطاقته.`);
+ document.getElementById('p-'+id).scrollIntoView({behavior:'smooth',block:'center'});
+};
+$('#score').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click();});
+$('#reset').onclick=()=>{if(!confirm('سيُمسح تقدم هذا الجهاز في كل الأنشطة والتقييمات. هل أنت متأكد؟'))return;Object.keys(localStorage).filter(k=>k.startsWith('gd_')).forEach(k=>localStorage.removeItem(k));$('#score').value='';$('#msg').textContent='';render();};
+render();
+</script>
+</body>
+</html>

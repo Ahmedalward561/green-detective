@@ -107,6 +107,7 @@ button{font-family:inherit;cursor:pointer}
  .piece{font-size:18px}.piece svg{width:48px;height:48px;flex-basis:48px}
  .hero h1{font-size:24px}.hero .jz{width:76px;height:94px;flex-basis:76px}
 }
+.gdbadge{position:relative;display:block;margin:8px auto;width:190px;height:auto!important;animation:gdBadgeIn .9s cubic-bezier(.3,1.5,.5,1)}.gdbadge img{width:100%;display:block;filter:drop-shadow(0 8px 10px #0003)}.gdbadge span{position:absolute;left:14%;right:14%;top:73%;text-align:center;font-family:Tajawal,sans-serif;font-weight:900;font-size:19px;color:#3b2406;text-shadow:0 1px 0 #fff8}@keyframes gdBadgeIn{0%{transform:scale(.3) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.gdbadge{animation:none}}
 </style>
 </head>
 <body>
@@ -142,7 +143,7 @@ button{font-family:inherit;cursor:pointer}
 
 <!-- ================= HOME ================= -->
 <section id="home" class="screen on"><div class="wrap">
- <div class="hero"><span class="jzslot"></span>
+ <div class="hero"><span class="jzslot" data-jz="wave"></span>
   <div><h1>أكاديمية المحققين الصغار</h1>
   <p>مرحبًا يا محقق! قبل أن نحلّ لغز مزرعة البديع، تدرّب معي في أربع غرف. في كل غرفة تحصل على ختم، وبالأختام الأربعة تنال شارة <b>«محقق متدرّب»</b>.</p></div>
  </div>
@@ -180,15 +181,9 @@ button{font-family:inherit;cursor:pointer}
 
 <!-- ================= DONE ================= -->
 <section id="done" class="screen"><div class="wrap center">
- <svg class="medal" viewBox="0 0 220 220">
-  <path d="M70 0h30l20 60h-30zM150 0h-30l-20 60h30z" fill="#2e8b57"/>
-  <circle cx="110" cy="130" r="78" fill="url(#gGold)" stroke="#9b7400" stroke-width="6"/>
-  <circle cx="110" cy="130" r="60" fill="#fff8e6" stroke="#f2b705" stroke-width="4"/>
-  <g transform="translate(80 80) scale(.68)"><use href="#jzMedal"/></g>
-  <text x="110" y="178" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="18" fill="#3b2406">محقق متدرّب</text>
- </svg>
+ <div class="medal gdbadge"><img src="../assets/art/badge-1.png" alt="شارة محقق متدرّب"><span>محقق متدرّب</span></div>
  <h1 style="color:var(--green);font-size:34px;margin:4px">أحسنت! نلتَ شارة «محقق متدرّب» 🎉</h1>
- <div class="guidebar" style="max-width:760px;margin:12px auto"><span class="jzslot"></span><div class="bubble" id="doneBubble"><button class="say" aria-label="استمع">🔊</button><span class="txt">جمعتَ الأختام الأربعة! أنت الآن تعرف أجزاء النبات ووظائفها واحتياجاتها. الخطوة التالية: تقييم المسار، ثم ننضم معًا إلى قضية مزرعة البديع.</span></div></div>
+ <div class="guidebar" style="max-width:760px;margin:12px auto"><span class="jzslot" data-jz="celebrate"></span><div class="bubble" id="doneBubble"><button class="say" aria-label="استمع">🔊</button><span class="txt">جمعتَ الأختام الأربعة! أنت الآن تعرف أجزاء النبات ووظائفها واحتياجاتها. الخطوة التالية: تقييم المسار، ثم ننضم معًا إلى قضية مزرعة البديع.</span></div></div>
  <p><a class="btn gold" href="assessment.html" style="text-decoration:none;display:inline-block">📝 ابدأ تقييم المسار</a>
  <button class="btn ghost" id="doneHome">↩ العودة إلى الغرف</button></p>
 </div></section>
@@ -214,7 +209,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('.say'); if(b) s
 // sound effects
 let AC=null;
 function tone(freqs,dur=.12,type='sine'){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); let t=AC.currentTime; freqs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur*1.6);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur*1.7);t+=dur;}); }catch(e){} }
-const sOk=()=>tone([660,880]), sNo=()=>tone([220,180],.16,'triangle'), sStamp=()=>tone([523,659,784,1046],.11);
+const sOk=()=>window.gdSfx?gdSfx('correct'):tone([660,880]), sNo=()=>window.gdSfx?gdSfx('wrong'):tone([220,180],.16,'triangle'), sStamp=()=>window.gdSfx?gdSfx('stamp'):tone([523,659,784,1046],.11);
 
 /* ---------- progress (no personal data, only on this device) ---------- */
 const KEY='gd_academy_v1';

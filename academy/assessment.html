@@ -68,7 +68,7 @@ table.data th,table.data td{border:2px solid #e0d2ad;padding:8px;text-align:cent
 </template>
 
 <div class="wrap">
- <div class="hero"><span class="jzslot"></span><div><h1>📝 تقييم أكاديمية المحققين</h1><p>بعد «أكاديمية المحققين الصغار»: هل تعرف أجزاء النبات ووظائفها وحاجاته؟</p></div></div>
+ <div class="hero"><span class="jzslot" data-jz="investigate"></span><div><h1>📝 تقييم أكاديمية المحققين</h1><p>بعد «أكاديمية المحققين الصغار»: هل تعرف أجزاء النبات ووظائفها وحاجاته؟</p></div></div>
 
  <!-- START -->
  <section class="screen on" id="start">
@@ -197,7 +197,7 @@ $('#qcard').addEventListener('click',e=>{
  if(e.target.closest('.say')){const q=Q[cur];speak(q.text+'. '+(q.o?order[q.id].map(i=>q.o[i]).join('. '):''));return;}
  const b=e.target.closest('.opt');if(!b)return;const q=Q[cur],i=+b.dataset.o;
  if(q.type==='multi'){const v=A[q.id]=A[q.id]||[];const k=v.indexOf(i);k<0?v.push(i):v.splice(k,1);}else A[q.id]=i;
- render();
+ window.gdSfx&&gdSfx('tap');render();
 });
 $('#qcard').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const q=Q[cur];const v=A[q.id]=A[q.id]||q.rows.map(()=>null);v[+s.dataset.r]=s.value===''?null:+s.value;render();});
 $('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;render();}});
@@ -225,7 +225,7 @@ function finish(){
  clearInterval(timer);const secs=(Date.now()-t0)/1000|0;
  const res=Q.map(correct),score=res.filter(Boolean).length,pass=score>=8;
  H.attempts.push({score,pass,secs,date:new Date().toISOString().slice(0,10),detail:Object.fromEntries(Q.map((q,i)=>[q.id,res[i]]))});
- localStorage.setItem(KEY,JSON.stringify(H));
+ localStorage.setItem(KEY,JSON.stringify(H));window.gdSfx&&gdSfx(pass?'win':'pop');if(!pass&&window.gdMood)gdMood('encourage',0);
  const mm=`${secs/60|0}:${String(secs%60).padStart(2,'0')}`;
  const fails=H.attempts.filter(x=>!x.pass).length, showKey=pass||fails>=2;
  $('#resTop').innerHTML=pass

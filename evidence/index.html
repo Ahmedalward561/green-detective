@@ -117,21 +117,23 @@ model-viewer{width:100%;height:420px;background:#e9f1e0;border-radius:22px;borde
    <div class="chain"><span>🌱 الجذور تمتص الماء</span><b>←</b><span>⏫ الساق تنقله</span><b>←</b><span>🍃 الأوراق تصنع الغذاء بالضوء والهواء والماء</span><b>←</b><span>📏 النبتة تنمو</span></div>
    <p style="font-size:18px">إذا تضرّر جزء من هذه السلسلة توقّفت وظيفته، فضعف نمو النبتة. ستحتاج هذه الفكرة في <b>قضية مزرعة البديع</b>!</p>
   </div>
-  <p><a class="btn gold" href="assessment.html">📝 ابدأ تقييم المسار</a> <a class="btn ghost" href="../index.html">🏠 الرئيسية</a></p>
+  <p><a class="btn gold" href="assessment.html">📝 ابدأ تقييم المسار</a> <a class="btn ghost" href="../index.html">🏠 الرئيسية</a> <button class="btn ghost" id="restart">🔁 أعد النشاط من البداية</button></p>
  </section>
 </div>
 
+<script src="../assets/gd-common.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 $$('.jzslot').forEach(s=>s.appendChild($('#jz').content.cloneNode(true)));
 let voice=null;function pv(){const v=speechSynthesis.getVoices();voice=v.find(x=>/^ar/i.test(x.lang))||null;}
 if('speechSynthesis' in window){pv();speechSynthesis.onvoiceschanged=pv;}
-function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,''));u.lang='ar-SA';if(voice)u.voice=voice;u.rate=.92;speechSynthesis.speak(u);}
+function speak(t){var e=window.event,b=e&&e.target&&e.target.closest?e.target.closest('.say'):null;gdSpeak(t,b);}
 function say(html,mood){const b=$('#bubble');b.querySelector('.txt').innerHTML=html;b.classList.remove('ok','no');if(mood)b.classList.add(mood);}
 document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b)speak(b.parentElement.querySelector('.txt').textContent);});
 
 const KEY='gd_evidence_v1';
-let S=JSON.parse(localStorage.getItem(KEY)||'{}');S.pred=S.pred||{};S.exp=S.exp||{};S.pts=S.pts??3;
+let S=JSON.parse(localStorage.getItem(KEY)||'{}');S.pred=S.pred||{};S.exp=S.exp||{};S.pts=S.pts??3;S.ord=S.ord||{};
+function ord(id,n){if(!S.ord[id]||S.ord[id].length!==n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}S.ord[id]=a;localStorage.setItem(KEY,JSON.stringify(S));}return S.ord[id];}
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 
 const LENSES=[
@@ -168,7 +170,7 @@ $('#toExplain').onclick=()=>{S.stage='explain';save();go();};
 function renderExplain(){
  $('#pts').textContent=`🔍 نقاط العدسة: ${S.pts}`;
  $('#explainList').innerHTML=LENSES.map(L=>{const st=S.exp[L.id]||{};
-  const part=(k,P)=>`<div class="q">${k==='obs'?'👀':'💡'} ${P.q}</div>${P.o.map((o,i)=>{let c='';if(st[k]===P.a&&i===P.a)c='right';else if((st[k+'W']||[]).includes(i))c='wrong';return `<button class="opt ${c}" data-l="${L.id}" data-k="${k}" data-i="${i}" ${st[k]===P.a?'disabled':''}>${o}</button>`;}).join('')}
+  const part=(k,P)=>`<div class="q">${k==='obs'?'👀':'💡'} ${P.q}</div>${ord(L.id+k,P.o.length).map(i=>{const o=P.o[i];let c='';if(st[k]===P.a&&i===P.a)c='right';else if((st[k+'W']||[]).includes(i))c='wrong';return `<button class="opt ${c}" data-l="${L.id}" data-k="${k}" data-i="${i}" ${st[k]===P.a?'disabled':''}>${o}</button>`;}).join('')}
    ${st[k]!==P.a?`<button class="hint" data-l="${L.id}" data-k="${k}">💡 تلميح (يكلّف نقطة عدسة)</button>`:''}<div class="fb ${st[k+'H']?'on no':''}">${st[k+'H']?P.h:''}</div>`;
   const doneBoth=st.obs===L.obs.a&&st.exp===L.exp.a;
   const pr=S.pred[L.id];const prOk=pr===L.link;
@@ -186,6 +188,7 @@ $('#explainList').addEventListener('click',e=>{
  if(LENSES.every(L=>(S.exp[L.id]||{}).exp===L.exp.a))say('فسّرت العدسات الثلاث! اضغط «أنهيتُ التفسير» لتنال شارتك.','ok');
 });
 $('#toDone').onclick=()=>{S.stage='done';save();go();};
+$('#restart').onclick=()=>{if(!confirm('هل تريد إعادة النشاط من البداية؟ ستُمسح توقعاتك وإجاباتك في هذا الجهاز.'))return;localStorage.removeItem(KEY);S={pred:{},exp:{},pts:3,ord:{}};history.replaceState(null,'',location.pathname);go();};
 
 function go(){
  if(location.hash==='#explain'&&S.stage!=='done'){ if(LENSES.every(L=>S.pred[L.id]!==undefined)) S.stage='explain'; }

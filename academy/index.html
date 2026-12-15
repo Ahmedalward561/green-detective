@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>أكاديمية المحققين الصغار – مختبر المحقق الأخضر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--green:#1f5f3a;--green2:#2e8b57;--leaf:#7cc576;--soil:#7a4b12;--gold:#f2b705;--cream:#fff8e6;--ink:#1d2b22;--red:#c0392b;--sky:#dff3ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;font-family:'Tajawal',Tahoma,sans-serif;color:var(--ink);background:var(--cream)}
+body{background:radial-gradient(circle at 15% 10%,#fff 0,#fff8e6 40%,#f3ead0 100%) fixed}
+button{font-family:inherit;cursor:pointer}
+.screen{display:none;min-height:100vh;padding:12px 14px 24px}
+.screen.on{display:block}
+.wrap{max-width:1080px;margin:0 auto}
+/* top bar */
+.topbar{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--green);color:#fff;border-radius:20px;padding:8px 12px;box-shadow:0 4px 0 #123b24}
+.topbar h1{font-size:22px;margin:0;font-weight:900}
+.topbar .home{background:#ffffff22;border:0;color:#fff;border-radius:12px;padding:6px 12px;font-size:17px;font-weight:700}
+.stamps{display:flex;gap:6px}
+.stamp{width:34px;height:34px;border-radius:50%;border:3px dashed #ffffff88;display:grid;place-items:center;font-size:18px}
+.stamp.got{border:3px solid var(--gold);background:#fff;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+/* guide */
+.guidebar{display:flex;gap:10px;align-items:center;margin:12px 0}
+.guidebar .jz{flex:0 0 74px;width:74px;height:92px}
+.bubble{flex:1;background:#fffbe9;border:3px solid var(--gold);border-radius:20px;padding:10px 14px;font-size:21px;line-height:1.6;font-weight:700;position:relative;min-height:60px}
+.bubble::before{content:'';position:absolute;right:-14px;top:26px;border:8px solid transparent;border-left-color:var(--gold)}
+.say{background:var(--gold);border:0;border-radius:50%;width:42px;height:42px;font-size:20px;float:left;margin-right:8px;box-shadow:0 3px 0 #9b7400}
+.bubble.no{border-color:#e67e22;background:#fff3e6}
+.bubble.ok{border-color:var(--green2);background:#eaf8ea}
+/* play area */
+.play{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.stagebox{flex:1 1 380px;max-width:560px;background:#fff;border-radius:26px;border:4px solid #e8dcc0;box-shadow:0 8px 22px #0002;overflow:hidden;position:relative}
+.scene{display:block;width:100%;height:auto;touch-action:none}
+.tray{flex:1 1 280px;display:flex;flex-direction:column;gap:10px}
+.tray h3{margin:4px 0;color:var(--green);font-size:20px}
+.piece{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--green2);border-radius:18px;padding:8px 12px;font-size:21px;font-weight:900;color:var(--green);touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 0 #2e8b5755;text-align:right}
+.piece svg{width:64px;height:64px;flex:0 0 64px;pointer-events:none}
+.piece .em{font-size:38px;width:52px;text-align:center;flex:0 0 52px}
+.piece small{display:block;font-size:16px;font-weight:700;color:#555}
+.piece.sel{outline:4px solid var(--gold);transform:scale(1.03)}
+.piece.used{opacity:.35;pointer-events:none;filter:grayscale(1)}
+.piece.glow,.item.glow{animation:glow 1s infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 0 #f2b705aa}to{box-shadow:0 0 0 10px #f2b70533}}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.drag-ghost{position:fixed;z-index:99;pointer-events:none;opacity:.9;transform:translate(-50%,-50%) scale(1.05)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:14px}
+.btn{background:var(--green);color:#fff;border:0;border-radius:18px;padding:13px 22px;font-size:21px;font-weight:900;box-shadow:0 5px 0 #123b24}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #123b24}
+.btn.gold{background:var(--gold);color:#3b2406;box-shadow:0 5px 0 #9b7400}
+.btn.ghost{background:#fff;color:var(--green);border:3px solid var(--green);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+/* svg classes */
+.ghostpart *{fill:none!important;stroke:#9c8a62!important;stroke-dasharray:7 6;stroke-width:2.2!important;opacity:.75}
+.zoneglow{animation:zg 0.9s infinite alternate}
+@keyframes zg{from{opacity:.15}to{opacity:.55}}
+.growin{transform-box:fill-box;animation:growin .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes growin{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.sway{transform-box:view-box;transform-origin:200px 272px;animation:sway 1s ease-in-out 3}
+@keyframes sway{0%,100%{transform:rotate(0)}30%{transform:rotate(-7deg)}70%{transform:rotate(6deg)}}
+.bounce{transform-box:view-box;transform-origin:200px 200px;animation:bnc .6s ease-in-out 3}
+@keyframes bnc{50%{transform:translateY(-6px)}}
+/* home map */
+.hero{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#2e8b57,#1f5f3a);color:#fff;border-radius:28px;padding:18px 20px;box-shadow:0 8px 0 #123b24;margin-top:8px}
+.hero h1{margin:0;font-size:32px;font-weight:900}
+.hero p{margin:4px 0 0;font-size:19px}
+.hero .jz{width:110px;height:136px;flex:0 0 110px;background:#fff8e6;border-radius:24px;padding:8px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:16px 0}
+.room-card{background:#fff;border:4px solid #e8dcc0;border-radius:24px;padding:14px;text-align:center;box-shadow:0 6px 0 #e0d2ad;font-size:19px;color:var(--ink);position:relative}
+.room-card .ic{font-size:52px;display:block}
+.room-card b{display:block;font-size:22px;color:var(--green);margin:4px 0}
+.room-card.done{border-color:var(--green2)}
+.room-card.done::after{content:'✔ تم';position:absolute;top:10px;left:12px;background:var(--green2);color:#fff;border-radius:10px;padding:2px 8px;font-size:15px}
+.idcard{background:#fff;border:3px dashed var(--gold);border-radius:22px;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.idcard .stamp{width:54px;height:54px;border-color:#c9b98f;font-size:28px}
+.idcard .stamp.got{border-color:var(--gold)}
+.tip{background:#eef7ee;border-radius:18px;padding:10px 14px;font-size:17px;margin-top:12px}
+.tip table{width:100%;border-collapse:collapse;margin-top:6px}
+.tip td{border-bottom:1px solid #cfe3cf;padding:5px}
+/* room 3 */
+.items{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.item{background:#fff;border:3px solid #d9c9a3;border-radius:18px;padding:8px;font-size:19px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink)}
+.item .em{font-size:40px}
+.item.in{border-color:var(--green2);background:#eaf8ea}
+.item.out{border-color:#e67e22;background:#fff3e6;opacity:.55}
+.bag{background:#fff;border:3px solid var(--soil);border-radius:22px;padding:10px;min-height:76px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:34px}
+.bag .lbl{font-size:18px;font-weight:900;color:var(--soil);width:100%}
+/* room 4 */
+.qbox{background:#fff;border:3px solid #e8dcc0;border-radius:22px;padding:12px 14px}
+.qbox h3{margin:2px 0 8px;color:var(--green);font-size:21px}
+.opt{display:block;width:100%;text-align:right;background:#f7f3e6;border:3px solid transparent;border-radius:16px;padding:10px 12px;font-size:20px;font-weight:700;margin:6px 0;color:var(--ink)}
+.opt.right{border-color:var(--green2);background:#e5f6e5}
+.opt.wrong{border-color:#e67e22;background:#fff3e6}
+.slider{width:100%;accent-color:var(--green2);height:34px}
+.daylbl{display:flex;justify-content:space-between;font-weight:900;color:var(--soil);font-size:18px}
+/* done */
+.medal{display:block;margin:10px auto;width:220px;height:220px}
+.center{text-align:center}
+.small{font-size:15px;color:#666}
+@media (max-width:640px){
+ .topbar h1{font-size:17px}.stamp{width:26px;height:26px;font-size:14px}
+ .bubble{font-size:18px}.guidebar .jz{width:56px;height:70px;flex-basis:56px}
+ .piece{font-size:18px}.piece svg{width:48px;height:48px;flex-basis:48px}
+ .hero h1{font-size:24px}.hero .jz{width:76px;height:94px;flex-basis:76px}
+}
+</style>
+</head>
+<body>
+<!-- shared gradients (must not be display:none) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#eef9ff"/></linearGradient>
+  <linearGradient id="gSoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5a2b"/><stop offset="1" stop-color="#5a3512"/></linearGradient>
+  <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd86f"/><stop offset=".55" stop-color="#4fae45"/><stop offset="1" stop-color="#2f7d32"/></linearGradient>
+  <linearGradient id="gLeafY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e27a"/><stop offset=".6" stop-color="#d9c24a"/><stop offset="1" stop-color="#b39a2e"/></linearGradient>
+  <linearGradient id="gLeafP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe9a8"/><stop offset="1" stop-color="#9cc57a"/></linearGradient>
+  <linearGradient id="gPot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9532b"/><stop offset=".45" stop-color="#e07a47"/><stop offset="1" stop-color="#a5441f"/></linearGradient>
+  <radialGradient id="gSun"><stop offset="0" stop-color="#fff6b0"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="#ffb000"/></radialGradient>
+  <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".5" stop-color="#f2b705"/><stop offset="1" stop-color="#b98700"/></linearGradient>
+ </defs>
+</svg>
+
+<template id="jz">
+<svg class="jz" viewBox="0 0 88 110" aria-label="جُذيْر">
+ <path d="M44 10c14 0 24 12 24 28 0 20-10 36-24 44C30 74 20 58 20 38 20 22 30 10 44 10z" fill="#c8945a" stroke="#6b4423" stroke-width="3"/>
+ <path d="M30 80c-6 10-14 14-22 16M44 82c0 10-2 18-6 26M58 80c6 10 14 14 22 16" stroke="#6b4423" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M22 30 Q44 12 66 30 L64 24 Q44 2 24 24Z" fill="#2e8b57" stroke="#1f5f3a" stroke-width="2"/>
+ <rect x="24" y="24" width="40" height="5" rx="2" fill="#f2b705"/>
+ <path d="M42 4c-4-4-1-6 3-5 5 2 4 5 1 7" fill="#7cc576" stroke="#2f6b2a" stroke-width="2"/>
+ <circle cx="35" cy="40" r="6" fill="#fff"/><circle cx="53" cy="40" r="6" fill="#fff"/>
+ <circle cx="36" cy="41" r="3" fill="#222"/><circle cx="54" cy="41" r="3" fill="#222"/>
+ <circle cx="29" cy="50" r="3.5" fill="#f2a08a" opacity=".7"/><circle cx="59" cy="50" r="3.5" fill="#f2a08a" opacity=".7"/>
+ <path d="M36 54q8 7 16 0" stroke="#4a2a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M64 54l8 6" stroke="#6b4423" stroke-width="3"/>
+ <circle cx="76" cy="64" r="9" fill="#fff6a8" fill-opacity=".8" stroke="#b08a00" stroke-width="3"/>
+</svg>
+</template>
+
+<!-- ================= HOME ================= -->
+<section id="home" class="screen on"><div class="wrap">
+ <div class="hero"><span class="jzslot"></span>
+  <div><h1>أكاديمية المحققين الصغار</h1>
+  <p>مرحبًا يا محقق! قبل أن نحلّ لغز مزرعة البديع، تدرّب معي في أربع غرف. في كل غرفة تحصل على ختم، وبالأختام الأربعة تنال شارة <b>«محقق متدرّب»</b>.</p></div>
+ </div>
+ <div class="guidebar"><span class="jzslot"></span><div class="bubble" id="homeBubble"><button class="say" aria-label="استمع">🔊</button><span class="txt">اختر غرفة لتبدأ. يمكنك أن تبدأ من أي غرفة، وأستطيع أن أقرأ لك كل شيء: اضغط زر السماعة.</span></div></div>
+ <div class="idcard"><b style="font-size:20px;color:var(--green)">🪪 بطاقة المحقق:</b>
+  <div class="stamps" id="idStamps"></div>
+  <span class="small" id="idMsg"></span>
+ </div>
+ <div class="rooms" id="roomCards"></div>
+ <div class="tip"><b>🧭 من أين أبدأ؟</b> انظر إلى أسئلة الاختبار التي أخطأت فيها:
+  <table>
+   <tr><td>أسئلة أجزاء النبات (١، ٢، ٣)</td><td>← الغرفة ١ «مَن في الصورة؟»</td></tr>
+   <tr><td>أسئلة وظائف الجذور والساق والأوراق (٤، ٧، ٨، ١٠–١٧)</td><td>← الغرفة ٢ «شارات الوظائف»</td></tr>
+   <tr><td>أسئلة احتياجات النبات (٩، ١٨)</td><td>← الغرفة ٣ «حقيبة الاحتياجات»</td></tr>
+   <tr><td>أسئلة النمو والملاحظة والتوقع (٥، ٦، ١٩، ٢٠)</td><td>← الغرفة ٤ «دفتر المحقق»</td></tr>
+  </table>
+ </div>
+ <p class="center"><a class="btn ghost" href="../index.html" style="text-decoration:none;display:inline-block">🏠 الصفحة الرئيسية</a>
+ <button class="btn ghost" id="soundBtn">🔊 القراءة التلقائية: تعمل</button></p>
+</div></section>
+
+<!-- ================= ROOM TEMPLATE (filled by JS) ================= -->
+<section id="room" class="screen"><div class="wrap">
+ <div class="topbar"><button class="home" id="backHome">→ الغرف</button><h1 id="roomTitle"></h1><div class="stamps" id="topStamps"></div></div>
+ <div class="guidebar"><span class="jzslot"></span><div class="bubble" id="bubble"><button class="say" aria-label="استمع">🔊</button><span class="txt"></span></div></div>
+ <div class="play">
+  <div class="stagebox"><svg class="scene" id="scene" viewBox="0 0 400 440"></svg></div>
+  <div class="tray" id="tray"></div>
+ </div>
+ <div class="actions">
+  <button class="btn gold" id="hintBtn">💡 تلميح</button>
+  <button class="btn" id="nextBtn" disabled>احصل على الختم ✔</button>
+ </div>
+</div></section>
+
+<!-- ================= DONE ================= -->
+<section id="done" class="screen"><div class="wrap center">
+ <svg class="medal" viewBox="0 0 220 220">
+  <path d="M70 0h30l20 60h-30zM150 0h-30l-20 60h30z" fill="#2e8b57"/>
+  <circle cx="110" cy="130" r="78" fill="url(#gGold)" stroke="#9b7400" stroke-width="6"/>
+  <circle cx="110" cy="130" r="60" fill="#fff8e6" stroke="#f2b705" stroke-width="4"/>
+  <g transform="translate(80 80) scale(.68)"><use href="#jzMedal"/></g>
+  <text x="110" y="178" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="18" fill="#3b2406">محقق متدرّب</text>
+ </svg>
+ <h1 style="color:var(--green);font-size:34px;margin:4px">أحسنت! نلتَ شارة «محقق متدرّب» 🎉</h1>
+ <div class="guidebar" style="max-width:760px;margin:12px auto"><span class="jzslot"></span><div class="bubble" id="doneBubble"><button class="say" aria-label="استمع">🔊</button><span class="txt">جمعتَ الأختام الأربعة! أنت الآن تعرف أجزاء النبات ووظائفها واحتياجاتها. الخطوة التالية: تقييم المسار، ثم ننضم معًا إلى قضية مزرعة البديع.</span></div></div>
+ <p><a class="btn gold" href="assessment.html" style="text-decoration:none;display:inline-block">📝 ابدأ تقييم المسار</a>
+ <button class="btn ghost" id="doneHome">↩ العودة إلى الغرف</button></p>
+</div></section>
+
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const jzTpl=$('#jz');
+function fillJz(){ $$('.jzslot').forEach(s=>{ if(!s.firstChild) s.appendChild(jzTpl.content.cloneNode(true)); }); }
+fillJz();
+// medal face
+(()=>{const d=document.querySelector('svg defs');const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='jzMedal';g.innerHTML=jzTpl.innerHTML.replace(/<svg[^>]*>|<\/svg>/g,'');d.appendChild(g);})();
+
+let auto=true;
+let arVoice=null;
+function pickVoice(){ const v=speechSynthesis.getVoices(); arVoice=v.find(x=>/^ar/i.test(x.lang))||null; }
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+function speak(t){ if(!('speechSynthesis' in window))return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,'')); u.lang='ar-SA'; if(arVoice)u.voice=arVoice; u.rate=.9; speechSynthesis.speak(u); }
+function bubbleSay(el,text,mood){ el.querySelector('.txt').innerHTML=text; el.classList.remove('ok','no'); if(mood)el.classList.add(mood); if(auto)speak(el.querySelector('.txt').textContent); }
+document.addEventListener('click',e=>{ const b=e.target.closest('.say'); if(b) speak(b.parentElement.querySelector('.txt').textContent); });
+
+// sound effects
+let AC=null;
+function tone(freqs,dur=.12,type='sine'){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); let t=AC.currentTime; freqs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur*1.6);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur*1.7);t+=dur;}); }catch(e){} }
+const sOk=()=>tone([660,880]), sNo=()=>tone([220,180],.16,'triangle'), sStamp=()=>tone([523,659,784,1046],.11);
+
+/* ---------- progress (no personal data, only on this device) ---------- */
+const KEY='gd_academy_v1';
+let stamps=JSON.parse(localStorage.getItem(KEY)||'[false,false,false,false]');
+const saveP=()=>localStorage.setItem(KEY,JSON.stringify(stamps));
+const ROOMS=[
+ {ic:'🧩',name:'مَن في الصورة؟',desc:'ابنِ النبتة: جذور وساق وأوراق'},
+ {ic:'🏅',name:'شارات الوظائف',desc:'امنح كل جزء شارة عمله'},
+ {ic:'🎒',name:'حقيبة الاحتياجات',desc:'املأ حقيبة النبتة بما تحتاجه'},
+ {ic:'📓',name:'دفتر المحقق',desc:'توقّع، ثم لاحظ، ثم قِس النمو'}];
+const SEALS=['🧩','🏅','🎒','📓'];
+function drawStamps(){
+ const html=stamps.map((s,i)=>`<span class="stamp ${s?'got':''}" title="${ROOMS[i].name}">${s?SEALS[i]:''}</span>`).join('');
+ $('#idStamps').innerHTML=html; $('#topStamps').innerHTML=html;
+ const n=stamps.filter(Boolean).length;
+ $('#idMsg').textContent=n===4?'اكتملت الأختام! 🎉':`${n} من 4 أختام`;
+ $('#roomCards').innerHTML=ROOMS.map((r,i)=>`<button class="room-card ${stamps[i]?'done':''}" data-room="${i}"><span class="ic">${r.ic}</span><b>الغرفة ${'١٢٣٤'[i]}: ${r.name}</b>${r.desc}</button>`).join('')
+   + (n===4?`<button class="room-card done" data-done="1"><span class="ic">🏆</span><b>شارة «محقق متدرّب»</b>انتقل إلى تقييم المسار</button>`:'');
+}
+function show(id){ $$('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); window.scrollTo(0,0); }
+$('#roomCards').addEventListener('click',e=>{ const c=e.target.closest('[data-room]'); if(c) openRoom(+c.dataset.room); else if(e.target.closest('[data-done]')) show('done'); });
+$('#backHome').onclick=()=>{ speechSynthesis&&speechSynthesis.cancel(); drawStamps(); show('home'); };
+$('#doneHome').onclick=()=>{ drawStamps(); show('home'); };
+$('#soundBtn').onclick=e=>{ auto=!auto; e.target.textContent='🔊 القراءة التلقائية: '+(auto?'تعمل':'متوقفة'); if(!auto)speechSynthesis.cancel(); };
+
+/* ---------- SVG plant drawing ---------- */
+const G=272, X=200;
+function bg(o={}){
+ return `<rect width="400" height="${G}" fill="url(#gSky)"/>
+ <g transform="translate(340 58)" class="sun"><g stroke="#ffc400" stroke-width="5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="0" y1="-36" x2="0" y2="-48" transform="rotate(${a})"/>`).join('')}</g><circle r="28" fill="url(#gSun)"/></g>
+ <path d="M30 70q14-14 30 0q12-10 24 2q14 0 12 12H24q-8-12 6-14z" fill="#fff" opacity=".9"/>
+ <rect y="${G}" width="400" height="${440-G}" fill="url(#gSoil)"/>
+ ${[[40,300,5],[90,350,4],[330,320,6],[290,400,4],[60,410,5],[360,380,3],[150,420,4],[250,300,3]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r+2}" ry="${r}" fill="#a87a4a" opacity=".55"/>`).join('')}
+ <path d="M0 ${G-6} Q20 ${G-16} 30 ${G-4} Q45 ${G-18} 60 ${G-4} Q80 ${G-14} 95 ${G-3} L400 ${G-3} Q385 ${G-16} 370 ${G-4} Q350 ${G-18} 335 ${G-4} Q320 ${G-12} 305 ${G-3} Z" fill="#5fb04a"/>
+ <rect y="${G-4}" width="400" height="8" fill="#4c9a3c"/>
+ ${o.label!==false?`<g font-family="Tajawal" font-weight="900" font-size="15"><rect x="300" y="${G+10}" width="88" height="24" rx="12" fill="#00000033"/><text x="344" y="${G+27}" text-anchor="middle" fill="#fff3dc">تحت التربة ⬇</text><rect x="300" y="${G-40}" width="88" height="24" rx="12" fill="#ffffffaa"/><text x="344" y="${G-23}" text-anchor="middle" fill="#2f6b2a">فوق التربة ⬆</text></g>`:''}`;
+}
+function rootsSVG(x=X,g=G,s=1){
+ const L=[[0,20,-40,40,-72,72],[0,24,44,38,76,66],[0,55,-30,75,-54,106],[0,60,28,82,50,110],[0,90,-18,110,-32,134],[0,95,16,112,26,136]];
+ const lat=L.map(([a,b,c,d,e,f])=>`M${x+a*s} ${g+b*s} Q${x+c*s} ${g+d*s} ${x+e*s} ${g+f*s}`);
+ const main=`M${x} ${g-2} C${x+2} ${g+40*s} ${x-4} ${g+80*s} ${x} ${g+136*s}`;
+ return `<g class="roots" fill="none" stroke-linecap="round">
+  <path d="${main}" stroke="#7a4b20" stroke-width="${10*s}"/>${lat.map(p=>`<path d="${p}" stroke="#7a4b20" stroke-width="${6.5*s}"/>`).join('')}
+  <path d="${main}" stroke="#ecc994" stroke-width="${6*s}"/>${lat.map(p=>`<path d="${p}" stroke="#ecc994" stroke-width="${3.5*s}"/>`).join('')}
+  ${L.map(([a,b,c,d,e,f])=>`<path d="M${x+e*s} ${g+f*s} l${(e>0?5:-5)*s} ${4*s} M${x+(c*.8)*s} ${g+(d+2)*s} l${(c>0?4:-4)*s} ${6*s}" stroke="#d9b07a" stroke-width="1.4"/>`).join('')}
+ </g>`;
+}
+function stemSVG(x=X,g=G,top=G-155){
+ const d=`M${x} ${g+2} C${x-3} ${g-50} ${x+4} ${top+60} ${x} ${top}`;
+ return `<g class="stem" fill="none" stroke-linecap="round"><path d="${d}" stroke="#2c6b2a" stroke-width="13"/><path d="${d}" stroke="#57a84a" stroke-width="9"/><path d="${d}" stroke="#9ad884" stroke-width="2.5" transform="translate(-2 0)"/></g>`;
+}
+function leaf(x,y,len,ang,flip,fill){
+ return `<g transform="translate(${x} ${y}) scale(${flip?-1:1} 1) rotate(${ang})"><path d="M0 0 C${len*.25} ${-len*.34} ${len*.72} ${-len*.32} ${len} 0 C${len*.72} ${len*.32} ${len*.25} ${len*.34} 0 0Z" fill="${fill}" stroke="#2c6b2a" stroke-width="2"/><path d="M3 0 L${len*.9} 0 M${len*.35} 0 l${len*.14} ${-len*.13} M${len*.55} 0 l${len*.13} ${-len*.11} M${len*.35} 0 l${len*.14} ${len*.13} M${len*.55} 0 l${len*.13} ${len*.11}" stroke="#2c6b2a" stroke-width="1.3" opacity=".55" fill="none"/></g>`;
+}
+function leavesSVG(o={}){
+ const x=o.x??X, g=o.g??G, top=o.top??G-155, n=o.pairs??3, s=o.s??1, dr=o.droop??0;
+ const fill=o.yellow?'url(#gLeafY)':o.pale?'url(#gLeafP)':'url(#gLeaf)';
+ let out='';
+ for(let i=0;i<n;i++){ const t=(i+1)/(n+1)*0.92; const y=g-(g-top)*t; const len=(70-i*7)*s;
+  out+=leaf(x+2,y,len,-26+dr,false,fill)+leaf(x-2,y-6,len*.95,-26+dr,true,fill); }
+ out+=leaf(x,top+2,30*s,-62+dr*.5,false,fill)+leaf(x,top+2,28*s,-62+dr*.5,true,fill);
+ return `<g class="leaves">${out}</g>`;
+}
+function zoneAt(p,top=G-155){
+ if(p.y>G+4 && Math.abs(p.x-X)<170) return 'roots';
+ if(Math.abs(p.x-X)<=26 && p.y>=top-14 && p.y<=G+4) return 'stem';
+ if(p.y<G-30 && p.y>top-50 && Math.abs(p.x-X)<160) return 'leaves';
+ return null;
+}
+const PARTNAME={roots:'الجذور',stem:'الساق',leaves:'الأوراق'};
+
+/* ---------- drag & tap engine ---------- */
+let selected=null, onDropCb=null;
+function svgPoint(svg,cx,cy){ const pt=svg.createSVGPoint(); pt.x=cx; pt.y=cy; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+function makeDraggable(el){
+ el.addEventListener('pointerdown',ev=>{
+  if(el.classList.contains('used'))return;
+  ev.preventDefault(); const sx=ev.clientX, sy=ev.clientY; let ghost=null, moved=false;
+  const mv=e=>{ if(!moved && Math.hypot(e.clientX-sx,e.clientY-sy)>8){ moved=true; ghost=el.cloneNode(true); ghost.classList.add('drag-ghost'); ghost.style.width=el.offsetWidth+'px'; document.body.appendChild(ghost);} if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';} };
+  const up=e=>{ document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
+   if(ghost){ ghost.remove(); const svg=$('#scene'); const r=svg.getBoundingClientRect();
+     if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){ onDropCb&&onDropCb(el,svgPoint(svg,e.clientX,e.clientY)); }
+     else { el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'),500); }
+   } else { $$('.piece.sel').forEach(p=>p.classList.remove('sel')); if(selected===el){selected=null;} else {selected=el; el.classList.add('sel'); } }
+  };
+  document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
+ });
+}
+$('#scene').addEventListener('click',e=>{ if(selected&&onDropCb){ const el=selected; selected=null; el.classList.remove('sel'); onDropCb(el,svgPoint($('#scene'),e.clientX,e.clientY)); } });
+
+/* ---------- room engine ---------- */
+let cur=-1, hintLevel=0, R=null;
+const bub=()=>$('#bubble');
+function openRoom(i){
+ cur=i; hintLevel=0; selected=null; onDropCb=null;
+ $('#roomTitle').textContent=`الغرفة ${'١٢٣٤'[i]}: ${ROOMS[i].name}`;
+ $('#nextBtn').disabled=true; $('#nextBtn').textContent='احصل على الختم ✔';
+ $('#scene').setAttribute('viewBox','0 0 400 440');
+ drawStamps(); show('room');
+ R=[room1,room2,room3,room4][i]();
+ updateHintBtn();
+}
+function updateHintBtn(){ $('#hintBtn').textContent=`💡 تلميح (${Math.min(hintLevel,3)}/3)`; }
+$('#hintBtn').onclick=()=>{ hintLevel=Math.min(hintLevel+1,3); updateHintBtn(); R.hint(hintLevel); };
+function resetHint(){ hintLevel=0; updateHintBtn(); $$('.glow').forEach(x=>x.classList.remove('glow')); $$('#scene .zg').forEach(z=>z.remove()); }
+function roomDone(msg){
+ bubbleSay(bub(),msg,'ok'); sOk();
+ const b=$('#nextBtn'); b.disabled=false;
+ b.onclick=()=>{ stamps[cur]=true; saveP(); sStamp(); drawStamps();
+  const n=stamps.filter(Boolean).length;
+  if(n===4){ setTimeout(()=>{ show('done'); bubbleSay($('#doneBubble'),$('#doneBubble .txt').innerHTML); },700); }
+  else { b.disabled=true; setTimeout(()=>{ drawStamps(); show('home'); bubbleSay($('#homeBubble'),`أحسنت! حصلت على ختم «${ROOMS[cur].name}». بقي ${4-n} ${4-n===1?'ختم':'أختام'}. اختر الغرفة التالية.`); },700); }
+ };
+}
+function zoneHighlight(z,top=G-155){
+ const sc=$('#scene'); const NS='http://www.w3.org/2000/svg'; const r=document.createElementNS(NS,'rect'); r.setAttribute('class','zg zoneglow'); r.setAttribute('fill','#f2b705'); r.setAttribute('rx','16');
+ const box={roots:[40,G+6,320,150],stem:[X-26,top-10,52,G-top+14],leaves:[X-150,top-40,300,G-top-10]}[z];
+ r.setAttribute('x',box[0]);r.setAttribute('y',box[1]);r.setAttribute('width',box[2]);r.setAttribute('height',box[3]); sc.appendChild(r);
+}
+
+/* ===== Room 1: build the plant ===== */
+function room1(){
+ const placed={roots:false,stem:false,leaves:false};
+ const HINT={roots:['الجذور تختبئ <b>تحت التربة</b>. ابحث عن مكانها في الأسفل.','مثال من بيتنا: <b>الجزرة</b> التي نأكلها جذر، وتنمو تحت التربة! 🥕'],
+  stem:['الساق تقف <b>في الوسط</b>، وتحمل الأوراق إلى الأعلى.','مثال: <b>عود الكرفس</b> ساق طويلة. 🌿'],
+  leaves:['الأوراق خضراء، وتخرج من الساق <b>نحو الضوء</b>.','مثال: أوراق <b>السبانخ والخس</b> التي نأكلها. 🥬']};
+ const draw=()=>{ $('#scene').innerHTML=bg()+`<g class="ghostpart">${placed.roots?'':rootsSVG()}${placed.stem?'':stemSVG()}${placed.leaves?'':leavesSVG()}</g>`+
+   `<g id="real">${placed.roots?rootsSVG():''}${placed.stem?stemSVG():''}${placed.leaves?leavesSVG():''}</g>`; };
+ draw();
+ const crop={roots:'100 262 200 160',stem:'160 100 80 190',leaves:'110 95 180 160'};
+ $('#tray').innerHTML='<h3>🧩 قطع النبتة: اسحب كل قطعة إلى مكانها</h3>'+['roots','stem','leaves'].map(k=>`<button class="piece" data-k="${k}"><svg viewBox="${crop[k]}">${k==='roots'?rootsSVG():k==='stem'?stemSVG():leavesSVG()}</svg><span>${PARTNAME[k]}</span></button>`).join('')+
+  '<p class="small">يمكنك السحب، أو الضغط على القطعة ثم الضغط على مكانها في الصورة.</p>';
+ $$('#tray .piece').forEach(makeDraggable);
+ bubbleSay(bub(),'نبتة مزرعة البديع تفككت! ساعدني على بنائها: اسحب <b>الجذور</b> و<b>الساق</b> و<b>الأوراق</b> إلى أماكنها الصحيحة.');
+ onDropCb=(el,p)=>{
+  const k=el.dataset.k, z=zoneAt(p);
+  if(z===k){ placed[k]=true; el.classList.add('used'); sOk(); resetHint(); draw();
+   const g=$(`#real .${k==='roots'?'roots':k}`); g&&g.classList.add('growin');
+   const msg={roots:'رائع! <b>الجذور</b> تعيش تحت التربة.',stem:'ممتاز! <b>الساق</b> تقف فوق التربة في الوسط.',leaves:'أحسنت! <b>الأوراق</b> تخرج من الساق نحو الضوء.'}[k];
+   if(placed.roots&&placed.stem&&placed.leaves){
+     setTimeout(()=>{ const all=$('#real'); all.style.transformOrigin='200px 272px'; all.style.transformBox='view-box'; all.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:1200});
+      roomDone('اكتملت النبتة ونمت أمامك! 🌱 للنبات ثلاثة أجزاء رئيسية: <b>الجذور</b> تحت التربة، و<b>الساق</b>، و<b>الأوراق</b>. اضغط «احصل على الختم».'); },500);
+   } else bubbleSay(bub(),msg,'ok');
+  } else { sNo(); el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'),500);
+   bubbleSay(bub(), z?`هذا مكان <b>${PARTNAME[z]}</b>. أين يكون مكان <b>${PARTNAME[k]}</b>؟ جرّب مرة أخرى.`:`ضع <b>${PARTNAME[k]}</b> على النبتة في الصورة.`,'no'); }
+ };
+ return {hint(l){ const k=['roots','stem','leaves'].find(k=>!placed[k]); if(!k)return;
+  if(l===1){ $(`#tray .piece[data-k="${k}"]`).classList.add('glow'); zoneHighlight(k); bubbleSay(bub(),`انظر إلى المكان المضيء: هناك تضع <b>${PARTNAME[k]}</b>.`); }
+  else bubbleSay(bub(),HINT[k][l-2]); }};
+}
+
+/* ===== Room 2: function badges ===== */
+function room2(){
+ const BADGES=[
+  {id:'anchor',em:'⚓',t:'أثبّت النبتة في التربة',k:'roots',h:['أيّ جزء يمسك النبتة في الأرض، فلا تقتلعها الريح؟','حاول أن تقتلع عشبة صغيرة، ستشعر أن <b>جذورها</b> تمسكها بقوة!'],ok:'نعم! <b>الجذور تثبّت النبتة</b> في التربة. انظر: هبّت الريح، والنبتة لم تسقط.'},
+  {id:'absorb',em:'💧',t:'أمتص الماء والأملاح من التربة',k:'roots',h:['الماء موجود في التربة، فأيّ جزء يصل إليه؟','عندما نسقي النبتة نصبّ الماء على <b>التربة</b>، لا على الأوراق، لأن الجذور تمتصه.'],ok:'صحيح! <b>الجذور تمتص الماء والأملاح</b> من التربة. انظر إلى القطرات تدخل الجذور.'},
+  {id:'lift',em:'⏫',t:'أنقل الماء إلى أعلى النبتة',k:'stem',h:['الماء يصعد من الأسفل إلى الأعلى في طريق وسط النبتة.','ضع عود كرفس في ماء ملوّن، فسيصعد اللون داخل <b>الساق</b>!'],ok:'ممتاز! <b>الساق تنقل الماء</b> من الجذور إلى الأوراق، مثل المصعد.'},
+  {id:'hold',em:'🏗️',t:'أحمل الأوراق عاليًا',k:'stem',h:['أيّ جزء يرفع الأوراق عاليًا نحو الشمس؟','الساق مثل <b>عمود</b> قوي يحمل الأوراق.'],ok:'أحسنت! <b>الساق تحمل الأوراق</b> وترفعها نحو ضوء الشمس.'},
+  {id:'food',em:'🏭',t:'أصنع الغذاء بضوء الشمس والهواء',k:'leaves',h:['أين يُصنع غذاء النبتة باستخدام ضوء الشمس والهواء والماء؟','<b>الأوراق الخضراء</b> مثل مصنع صغير يعمل بضوء الشمس.'],ok:'رائع! <b>الأوراق تصنع الغذاء</b> باستخدام ضوء الشمس والهواء والماء، وتُخرج غاز <b>الأكسجين</b> الذي نتنفسه. انظر إلى الفقاعات!'}];
+ const done={};
+ const fx={
+  anchor:`<g class="fx-anchor">${[60,100,140].map((y,i)=>`<path d="M20 ${y} q20 -8 40 0 t40 0" stroke="#7ab8e0" stroke-width="4" fill="none" stroke-linecap="round"><animate attributeName="opacity" values="0;1;0" dur="1.2s" begin="${i*.2}s" repeatCount="3"/><animateTransform attributeName="transform" type="translate" from="-20 0" to="80 0" dur="1.2s" begin="${i*.2}s" repeatCount="3"/></path>`).join('')}</g>`,
+  absorb:[[120,330],[280,340],[160,400],[250,410],[90,380],[310,390]].map(([x,y],i)=>`<circle r="5" fill="#3aa0ff" stroke="#fff" stroke-width="1.5"><animate attributeName="cx" values="${x};${X}" dur="1.8s" begin="${i*.3}s" repeatCount="indefinite"/><animate attributeName="cy" values="${y};${G+20}" dur="1.8s" begin="${i*.3}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0" dur="1.8s" begin="${i*.3}s" repeatCount="indefinite"/></circle>`).join(''),
+  lift:[0,.4,.8,1.2].map(b=>`<circle r="4.5" fill="#3aa0ff" stroke="#fff" stroke-width="1.5"><animateMotion path="M${X} ${G+6} L${X} ${G-150}" dur="1.6s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" dur="1.6s" begin="${b}s" repeatCount="indefinite"/></circle>`).join(''),
+  hold:'',
+  food:`${[[150,170],[250,160],[140,215],[262,205],[215,125]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><path d="M0 -9 L2.5 -2.5 L9 0 L2.5 2.5 L0 9 L-2.5 2.5 L-9 0 L-2.5 -2.5Z" fill="#fff59a" stroke="#f2b705"><animate attributeName="opacity" values="0;1;0" dur="1.4s" begin="${i*.25}s" repeatCount="indefinite"/></path></g>`).join('')}
+   ${[[170,150],[235,140],[200,110]].map(([x,y],i)=>`<g><circle cx="${x}" cy="${y}" r="9" fill="#e8f7ff" stroke="#7ab8e0" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="9" font-weight="900" fill="#2a77b0">O₂</text><animateTransform attributeName="transform" type="translate" from="0 0" to="0 -70" dur="2.4s" begin="${i*.7}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="2.4s" begin="${i*.7}s" repeatCount="indefinite"/></g>`).join('')}`
+ };
+ const draw=()=>{ $('#scene').innerHTML=bg()+`<g id="plantAll">${rootsSVG()}${stemSVG()}${leavesSVG()}</g>`+
+   (done.absorb?`<g>${fx.absorb}</g>`:'')+(done.lift?`<g>${fx.lift}</g>`:'')+(done.food?`<g>${fx.food}</g>`:'')+
+   `<g id="badgeSpots">${BADGES.filter(b=>done[b.id]).map(b=>{const pos={anchor:[300,G+120],absorb:[100,G+120],lift:[X+36,G-60],hold:[X-38,G-100],food:[300,G-170]}[b.id];return `<g transform="translate(${pos[0]} ${pos[1]})"><circle r="17" fill="#fff" stroke="#f2b705" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19">${b.em}</text></g>`}).join('')}</g>`; };
+ draw();
+ $('#tray').innerHTML='<h3>🏅 شارات العمل: امنح كل جزء شارته</h3>'+BADGES.map(b=>`<button class="piece" data-id="${b.id}"><span class="em">${b.em}</span><span>${b.t}</span></button>`).join('');
+ $$('#tray .piece').forEach(makeDraggable);
+ bubbleSay(bub(),'لكل جزء في النبتة <b>عمل</b> يقوم به. اسحب كل شارة إلى الجزء الذي يقوم بهذا العمل: الجذور أو الساق أو الأوراق.');
+ onDropCb=(el,p)=>{
+  const b=BADGES.find(x=>x.id===el.dataset.id), z=zoneAt(p);
+  if(z===b.k){ done[b.id]=true; el.classList.add('used'); sOk(); resetHint(); draw();
+   if(b.id==='anchor'){ const g=$('#scene'); g.insertAdjacentHTML('beforeend',fx.anchor); const above=document.createElementNS('http://www.w3.org/2000/svg','g'); const pa=$('#plantAll'); pa.querySelector('.stem').classList.add('sway'); pa.querySelector('.leaves').classList.add('sway'); }
+   if(b.id==='hold'){ $('#plantAll .leaves').classList.add('bounce'); }
+   if(Object.keys(done).length===BADGES.length){ setTimeout(()=>roomDone('كل الأجزاء حصلت على شاراتها! 🏅 <b>الجذور</b>: تثبّت وتمتص الماء. <b>الساق</b>: تنقل الماء وتحمل الأوراق. <b>الأوراق</b>: تصنع الغذاء. كل جزء يساعد النبتة على النمو.'),2600); bubbleSay(bub(),b.ok,'ok'); }
+   else bubbleSay(bub(),b.ok,'ok');
+  } else { sNo(); el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'),500);
+   bubbleSay(bub(), z?`<b>${PARTNAME[z]}</b> لها عمل آخر. فكّر: أيّ جزء «${b.t}»؟`:'ضع الشارة على جزء من النبتة.','no'); }
+ };
+ return {hint(l){ const b=BADGES.find(x=>!done[x.id]); if(!b)return;
+  if(l===1){ $(`#tray .piece[data-id="${b.id}"]`).classList.add('glow'); zoneHighlight(b.k); bubbleSay(bub(),`شارة «${b.t}» مكانها في المنطقة المضيئة.`); }
+  else bubbleSay(bub(),b.h[l-2]); }};
+}
+
+/* ===== Room 3: needs bag ===== */
+function room3(){
+ const ITEMS=[
+  {id:'water',em:'💧',t:'ماء',need:true,ok:'نعم! النبتة تحتاج إلى <b>الماء</b>، والجذور تمتصه من التربة.'},
+  {id:'candy',em:'🍬',t:'حلوى',need:false,no:'النبتة لا تأكل الحلوى! هي <b>تصنع غذاءها بنفسها</b> في أوراقها.'},
+  {id:'air',em:'🌬️',t:'هواء',need:true,ok:'صحيح! النبتة تحتاج إلى <b>الهواء</b> لتصنع غذاءها.'},
+  {id:'dark',em:'🌑',t:'ظلام دائم',need:false,no:'في الظلام الدائم لا تستطيع الأوراق أن تصنع الغذاء، فالنبتة تحتاج إلى <b>الضوء</b>.'},
+  {id:'sun',em:'☀️',t:'ضوء الشمس',need:true,ok:'رائع! <b>ضوء الشمس</b> تستخدمه الأوراق لصنع الغذاء.'},
+  {id:'salt',em:'🧂',t:'ملح كثير',need:false,no:'الملح الكثير يضرّ التربة والجذور، فلا تستطيع الجذور امتصاص الماء جيدًا.'},
+  {id:'warm',em:'🌡️',t:'دفء',need:true,ok:'أحسنت! النبتة تحتاج إلى <b>الدفء</b>، أي جوّ ليس شديد البرودة.'},
+  {id:'ice',em:'🧊',t:'برد شديد',need:false,no:'البرد الشديد يتلف النبتة. هي تحتاج إلى <b>الدفء</b>.'}];
+ const inBag=[]; let sad=false;
+ const draw=()=>{ const n=inBag.length; const H=95+n*16; const top=G-H;
+  $('#scene').innerHTML=bg()+`<g>${rootsSVG(X,G,.85)}${stemSVG(X,G,top)}${leavesSVG({top,pairs:2+Math.floor(n/2),s:.75+n*.07,yellow:n===0&&!sad?false:false,pale:n<2,droop:sad?38:(n===0?22:0)})}</g>`+
+   `<g transform="translate(70 70)"><rect x="-52" y="-32" width="104" height="50" rx="14" fill="#fff" stroke="#e8dcc0" stroke-width="3"/><text y="-8" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="15" fill="#1f5f3a">صحة النبتة</text><g transform="translate(-40 6)">${[0,1,2,3].map(i=>`<rect x="${i*21}" y="0" width="17" height="5" rx="2" fill="${i<n?'#2e8b57':'#ddd'}"/>`).join('')}</g></g>`; };
+ draw();
+ $('#tray').innerHTML='<h3>🎒 اضغط على ما تحتاجه النبتة لتنمو</h3><div class="items">'+ITEMS.map(it=>`<button class="item" data-id="${it.id}"><span class="em">${it.em}</span>${it.t}</button>`).join('')+'</div><div class="bag" id="bag"><span class="lbl">🎒 حقيبة النبتة:</span></div>';
+ bubbleSay(bub(),'نبتتنا الصغيرة ضعيفة وتحتاج إلى مساعدتك! ضع في حقيبتها <b>الأشياء الأربعة</b> التي تحتاجها لتنمو، وانتبه: بعض الأشياء تضرّها.');
+ $('#tray').addEventListener('click',e=>{ const b=e.target.closest('.item'); if(!b||b.classList.contains('in'))return;
+  const it=ITEMS.find(x=>x.id===b.dataset.id); resetHint();
+  if(it.need){ inBag.push(it.id); b.classList.add('in'); $('#bag').insertAdjacentHTML('beforeend',`<span class="growin" style="display:inline-block">${it.em}</span>`); sOk(); sad=false; draw();
+    if(inBag.length===4) roomDone('حقيبة النبتة اكتملت، فنمت وأصبحت خضراء قوية! 🌿 النبتة تحتاج إلى: <b>الماء والهواء وضوء الشمس والدفء</b>.');
+    else bubbleSay(bub(),it.ok,'ok'); }
+  else { sNo(); b.classList.add('out','shake'); setTimeout(()=>{b.classList.remove('shake','out');},1800); sad=true; draw(); bubbleSay(bub(),it.no,'no'); setTimeout(()=>{sad=false;draw();},1800); }
+ });
+ return {hint(l){ const it=ITEMS.find(x=>x.need&&!inBag.includes(x.id)); if(!it)return;
+  if(l===1){ $(`#tray .item[data-id="${it.id}"]`).classList.add('glow'); bubbleSay(bub(),'انظر إلى الشيء المضيء: النبتة تحتاج إليه.'); }
+  else if(l===2) bubbleSay(bub(),'النبتة تحتاج إلى أربعة أشياء: شيء <b>نشربه</b>، وشيء <b>نتنفسه</b>، وشيء <b>يضيء</b>، وشيء <b>يدفئ</b>.');
+  else bubbleSay(bub(),'تذكّر: <b>ماء</b> 💧، <b>هواء</b> 🌬️، <b>ضوء الشمس</b> ☀️، <b>دفء</b> 🌡️.'); }};
+}
+
+/* ===== Room 4: predict – observe – measure ===== */
+function room4(){
+ $('#scene').setAttribute('viewBox','0 0 480 440');
+ const PX=14; // px per cm
+ let day=0, step=0, predict=null, uncovered=false;
+ const hA=d=>6+4*d/7, hB=()=>6;
+ const pot=(x)=>`<path d="M${x-46} 300 L${x+46} 300 L${x+36} 380 L${x-36} 380Z" fill="url(#gPot)" stroke="#7a2f12" stroke-width="3"/><rect x="${x-52}" y="290" width="104" height="16" rx="5" fill="#c9622f" stroke="#7a2f12" stroke-width="3"/><ellipse cx="${x}" cy="292" rx="44" ry="6" fill="#5a3512"/>`;
+ const plantAt=(x,hcm,o={})=>{ const H=hcm*PX, top=292-H; return stemSVG(x,292,top)+leavesSVG({x,g:292,top,pairs:o.pairs??2,s:.62,yellow:o.yellow,pale:o.pale,droop:o.droop??0}); };
+ const draw=()=>{
+  const a=hA(day), pairsA=2+(day>=3?1:0)+(day>=6?1:0);
+  const bYellow=day>=4, bDroop=day>=5?18:0;
+  let s=`<rect width="480" height="440" fill="url(#gSky)"/><g transform="translate(420 52)"><g stroke="#ffc400" stroke-width="5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(t=>`<line x1="0" y1="-32" x2="0" y2="-42" transform="rotate(${t})"/>`).join('')}</g><circle r="24" fill="url(#gSun)"/></g>
+  <rect y="380" width="480" height="60" fill="#d9c7a0"/><rect y="376" width="480" height="8" fill="#b89b6a"/>`;
+  s+=pot(120)+plantAt(120,a,{pairs:pairsA});
+  s+=pot(360)+plantAt(360,hB(),{pairs:2,yellow:bYellow&&uncovered,pale:bYellow&&!uncovered,droop:bDroop});
+  if(!uncovered){ const top=292-6*PX; s+=`<path d="M${360-62} 296 L${360-50} ${top-26} Q360 ${top-48} ${360+50} ${top-26} L${360+62} 296Z" fill="#3b3f46" stroke="#1f2227" stroke-width="3"/><text x="360" y="${top+22}" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="15" fill="#fff">غطاء</text><text x="360" y="${top+42}" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="15" fill="#fff">يحجب الضوء</text>`; }
+  // ruler
+  s+=`<g transform="translate(240 0)"><rect x="-16" y="${292-12*PX-6}" width="32" height="${12*PX+12}" rx="5" fill="#fff3c4" stroke="#b8901e" stroke-width="2"/>${Array.from({length:13},(_,i)=>`<line x1="-16" x2="${i%2?-6:2}" y1="${292-i*PX}" y2="${292-i*PX}" stroke="#7a5a10" stroke-width="1.6"/>${i%2===0?`<text x="9" y="${292-i*PX+5}" font-size="11" font-weight="900" font-family="Tajawal" fill="#7a5a10" text-anchor="middle">${i}</text>`:''}`).join('')}<text x="0" y="${292+22}" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="13" fill="#7a5a10">سم</text></g>`;
+  if(step>=2){ const ya=292-a*PX; s+=`<line x1="150" x2="224" y1="${ya}" y2="${ya}" stroke="#e67e22" stroke-width="3" stroke-dasharray="6 4"/>`; }
+  s+=`<g font-family="Tajawal" font-weight="900" font-size="22" text-anchor="middle"><circle cx="120" cy="412" r="17" fill="#1565c0"/><text x="120" y="420" fill="#fff">أ</text><circle cx="360" cy="412" r="17" fill="#6a1b9a"/><text x="360" y="420" fill="#fff">ب</text></g>`;
+  $('#scene').innerHTML=s;
+ };
+ draw();
+ const tray=$('#tray');
+ const ask=(title,opts,correct,okMsg,cb)=>{
+  tray.innerHTML=`<div class="qbox"><h3>${title}</h3>${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  tray.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i;
+   if(correct===null||i===correct){ b.classList.add('right'); sOk(); tray.querySelectorAll('.opt').forEach(x=>x.disabled=true); cb(i); }
+   else { b.classList.add('wrong'); sNo(); bubbleSay(bub(),okMsg.no,'no'); } });
+ };
+ const s0=()=>{ step=0; bubbleSay(bub(),'تجربة المحقق: نبتتان متشابهتان طولهما <b>6 سم</b>. غطّينا أوراق النبتة <b>ب</b> بغطاء يحجب الضوء. قبل أن تبدأ: <b>توقّع</b> ماذا سيحدث بعد أسبوع.');
+  ask('🔮 توقّعك: أيّ نبتة ستنمو أفضل بعد أسبوع؟',['النبتة أ (أوراقها في الضوء)','النبتة ب (أوراقها مغطاة)','ستنموان بالقدر نفسه'],null,{},i=>{ predict=i; setTimeout(s1,600); }); };
+ const s1=()=>{ step=1;
+  bubbleSay(bub(),'سجّلتُ توقعك في دفتر المحقق 📓. الآن <b>لاحظ</b>: حرّك شريط الأيام ببطء، وراقب النبتتين.');
+  tray.innerHTML=`<div class="qbox"><h3>📅 شريط الأيام</h3><input type="range" class="slider" id="days" min="0" max="7" step="1" value="0"><div class="daylbl"><span>اليوم 0</span><span id="dayNow">اليوم 0</span><span>اليوم 7</span></div><p class="small">اسحب حتى اليوم السابع.</p><button class="btn" id="unc" disabled>🔓 ارفع الغطاء عن النبتة ب</button></div>`;
+  $('#days').oninput=e=>{ day=+e.target.value; $('#dayNow').textContent='اليوم '+day; draw(); if(day===7){ $('#unc').disabled=false; } };
+  $('#unc').onclick=()=>{ uncovered=true; draw(); sOk(); setTimeout(s2,400); };
+ };
+ const s2=()=>{ step=2; draw();
+  bubbleSay(bub(),'رفعنا الغطاء! انظر إلى أوراق النبتة <b>ب</b>. والآن استخدم <b>مسطرة النمو</b> في الوسط: كم أصبح طول النبتة <b>أ</b>؟');
+  ask('📏 كم أصبح طول النبتة أ في اليوم السابع؟',['6 سم','8 سم','10 سم'],2,{no:'انظر إلى الخط البرتقالي عند قمة النبتة أ، واقرأ الرقم المقابل له على المسطرة.'},()=>setTimeout(s3,600)); };
+ const s3=()=>{ step=3;
+  bubbleSay(bub(),'قياس دقيق! النبتة أ زادت من 6 سم إلى <b>10 سم</b>. ما الذي يدلّنا على أن النبتة أ <b>نمت</b>؟');
+  ask('🌱 ما الدليل على أن النبتة أ نمت؟',['زاد طولها وظهرت لها أوراق جديدة','تغيّر لون الأصيص','بقيت كما هي'],0,{no:'قارن بين النبتة أ في اليوم 0 واليوم 7: ماذا تغيّر في طولها وعدد أوراقها؟ جرّب شريط الأيام في ذهنك.'},()=>setTimeout(s4,600)); };
+ const s4=()=>{ step=4;
+  bubbleSay(bub(),'صحيح! <b>زيادة الطول وظهور أوراق جديدة</b> علامتان على النمو. سؤال المحقق الأخير: لماذا لم تنمُ النبتة <b>ب</b>، واصفرّت أوراقها؟');
+  ask('🔎 لماذا لم تنمُ النبتة ب؟',['لأن أوراقها لم تحصل على ضوء الشمس، فلم تصنع الغذاء','لأن جذورها أكلت الغطاء','لأن الساق طويلة جدًا'],0,{no:'فكّر: ماذا يحجب الغطاء عن الأوراق؟ وماذا تحتاج الأوراق لتصنع الغذاء؟'},()=>{
+   const pr=['توقّعتَ أن النبتة أ ستنمو أفضل، <b>وكان توقعك صحيحًا</b>! 👏','توقّعتَ أن النبتة ب ستنمو أفضل، لكن الملاحظة أظهرت العكس. <b>المحقق الذكي يغيّر رأيه حين يرى الدليل</b>. 👏','توقّعتَ أنهما ستنموان بالقدر نفسه، لكن الملاحظة أظهرت فرقًا. <b>المحقق الذكي يتبع الدليل</b>. 👏'][predict??0];
+   roomDone(`${pr} الأوراق تحتاج إلى <b>ضوء الشمس</b> لتصنع الغذاء، ومن دون الغذاء لا تنمو النبتة.`); }); };
+ s0();
+ return {hint(l){
+  const H={0:['لا توجد إجابة خاطئة في التوقع، فاختر ما تظنه.','فكّر: ماذا تحتاج الأوراق لتصنع الغذاء؟','تذكّر غرفة الحقيبة: النبتة تحتاج إلى <b>ضوء الشمس</b>.'],
+   1:['حرّك الدائرة على الشريط إلى اليسار حتى اليوم 7.','راقب: أيّ نبتة تطول؟ وأيّ نبتة يتغير لون أوراقها؟','بعد اليوم 7 اضغط زر «ارفع الغطاء».'],
+   2:['ابحث عن الخط البرتقالي عند قمة النبتة أ.','تتبع الخط البرتقالي حتى المسطرة واقرأ الرقم.','الخط يقف عند الرقم <b>10</b>.'],
+   3:['علامات النمو تظهر في النبتة نفسها، لا في الأصيص.','النبتة التي تنمو يزيد <b>طولها</b> ويزيد <b>عدد أوراقها</b>.','مثال: عندما تكبر أنت يزيد طولك، وكذلك النبتة.'],
+   4:['الغطاء يحجب شيئًا مهمًا عن الأوراق.','الأوراق مصنع الغذاء، والمصنع يعمل بـ<b>ضوء الشمس</b>.','بلا ضوء لا يُصنع غذاء، وبلا غذاء لا نمو.']}[step];
+  if(H) bubbleSay(bub(),H[l-1]); }};
+}
+
+drawStamps();
+</script>
+</body>
+</html>

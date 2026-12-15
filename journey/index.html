@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>رحلة تحت التربة – مختبر المحقق الأخضر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<style>
+:root{--green:#1f5f3a;--green2:#2e8b57;--gold:#f2b705;--cream:#fff8e6;--ink:#1d2b22;--soil:#3b2616}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Tajawal',Tahoma,sans-serif;color:var(--ink);background:#2a1a0e}
+button{font-family:inherit;cursor:pointer}
+a-scene{position:fixed;inset:0}
+.ui{position:fixed;z-index:5;font-family:'Tajawal',Tahoma,sans-serif}
+#top{top:8px;right:8px;left:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+#top>*{pointer-events:auto}
+.ttl{background:#fff8e6ee;border-radius:16px;padding:6px 12px;font-weight:900;font-size:18px;color:var(--green);box-shadow:0 3px 0 #0004}
+.chip{background:#fff8e6ee;border:3px solid #d8c9a0;border-radius:14px;padding:5px 10px;font-weight:900;font-size:15px;color:var(--ink)}
+.chip.done{border-color:var(--green2);background:#e5f6e5}
+.chip.lock{opacity:.55}
+#hint{bottom:10px;right:10px;left:10px;display:flex;gap:8px;align-items:flex-end;pointer-events:none}
+#hint .jz{width:62px;height:76px;flex:0 0 62px;background:#fff8e6;border-radius:18px;padding:4px;pointer-events:auto}
+#hint .bub{flex:1;background:#fff8e6f2;border:3px solid var(--gold);border-radius:18px;padding:8px 12px;font-size:17px;font-weight:700;line-height:1.55;max-width:640px;pointer-events:auto}
+.say{background:var(--gold);border:0;border-radius:50%;width:36px;height:36px;font-size:17px;float:left;margin-right:8px;box-shadow:0 3px 0 #9b7400}
+.overlay{position:fixed;inset:0;z-index:10;background:#000a;display:none;align-items:center;justify-content:center;padding:12px}
+.overlay.on{display:flex}
+.panel{background:var(--cream);border-radius:26px;border:4px solid var(--gold);max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 0 #0005}
+.panel h2{margin:0 0 6px;font-size:25px;color:var(--green)}
+.panel p{font-size:19px;line-height:1.7;margin:6px 0}
+.q{font-size:20px;font-weight:900;margin:12px 0 6px}
+.opt{display:block;width:100%;text-align:right;background:#fff;border:3px solid #e8dcc0;border-radius:16px;padding:10px 12px;font-size:18px;font-weight:700;margin:6px 0;color:var(--ink)}
+.opt.right{border-color:var(--green2);background:#e5f6e5}.opt.wrong{border-color:#e67e22;background:#fff3e6}
+.opt:disabled{cursor:default}
+.fb{border-radius:14px;padding:8px 12px;margin-top:6px;font-size:18px}
+.fb.ok{background:#e5f6e5;color:#14502c}.fb.no{background:#fff3d6;color:#6b4300}.fb.hint{background:#eef3ff;color:#1b3a6b}
+.btn{background:var(--green);color:#fff;border:0;border-radius:18px;padding:12px 20px;font-size:20px;font-weight:900;box-shadow:0 5px 0 #123b24;text-decoration:none;display:inline-block;margin:4px}
+.btn.gold{background:var(--gold);color:#3b2406;box-shadow:0 5px 0 #9b7400}
+.btn.ghost{background:#fff;color:var(--green);border:3px solid var(--green);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.center{text-align:center}
+.two{display:flex;gap:10px;flex-wrap:wrap}.two>div{flex:1;min-width:230px;background:#fff;border-radius:18px;border:3px solid #e8dcc0;padding:8px;text-align:center}
+.two h3{margin:4px 0;font-size:19px}
+.count{font-size:34px;font-weight:900;color:#1565c0}
+.rule{background:#1f5f3a;color:#fff;border-radius:16px;padding:10px 14px;font-size:21px;font-weight:900;text-align:center;margin:10px 0}
+#intro .panel{max-width:620px;text-align:center}
+#intro .big{font-size:60px;margin:0}
+.small{font-size:15px;color:#666}
+.medal{display:block;margin:4px auto;width:170px;height:170px}
+.waterbtn{font-size:22px}
+@media (max-width:640px){.ttl{font-size:15px}.chip{font-size:13px;padding:4px 7px}#hint .bub{font-size:15px}.panel h2{font-size:21px}.panel p,.opt{font-size:16px}#hint .jz{width:48px;height:60px;flex-basis:48px}}
+</style>
+</head>
+<body>
+<template id="jz">
+<svg class="jz" viewBox="0 0 88 110" aria-label="جُذيْر">
+ <path d="M44 10c14 0 24 12 24 28 0 20-10 36-24 44C30 74 20 58 20 38 20 22 30 10 44 10z" fill="#c8945a" stroke="#6b4423" stroke-width="3"/>
+ <path d="M30 80c-6 10-14 14-22 16M44 82c0 10-2 18-6 26M58 80c6 10 14 14 22 16" stroke="#6b4423" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M22 30 Q44 12 66 30 L64 24 Q44 2 24 24Z" fill="#2e8b57" stroke="#1f5f3a" stroke-width="2"/><rect x="24" y="24" width="40" height="5" rx="2" fill="#f2b705"/>
+ <circle cx="35" cy="40" r="6" fill="#fff"/><circle cx="53" cy="40" r="6" fill="#fff"/><circle cx="36" cy="41" r="3" fill="#222"/><circle cx="54" cy="41" r="3" fill="#222"/>
+ <path d="M36 54q8 7 16 0" stroke="#4a2a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>
+</template>
+
+<a-scene id="scene" vr-mode-ui="enabled:false" renderer="antialias:true;colorManagement:true" fog="type:exponential;color:#3b2616;density:0.045" loading-screen="dotsColor:#f2b705;backgroundColor:#2a1a0e">
+ <a-entity id="rig">
+  <a-camera id="cam" position="0 0 0" look-controls="magicWindowTrackingEnabled:true;reverseMouseDrag:false" wasd-controls="enabled:false">
+  </a-camera>
+ </a-entity>
+ <a-entity light="type:ambient;color:#ffe7c4;intensity:0.75"></a-entity>
+ <a-entity light="type:point;color:#fff2d6;intensity:1.4;distance:22" position="0 2 0"></a-entity>
+ <a-entity light="type:directional;color:#fff6dd;intensity:0.6" position="0 10 0"></a-entity>
+ <a-entity id="world" soilworld></a-entity>
+ <a-plane id="waterLevel" rotation="-90 0 0" width="60" height="60" position="0 -9 0" material="color:#3f8fd0;opacity:0.55;transparent:true;side:double" visible="false"></a-plane>
+ <a-sphere id="waterTint" radius="1.5" position="0 0 0" material="color:#3f8fd0;opacity:0;transparent:true;side:back;depthTest:false" visible="false"></a-sphere>
+</a-scene>
+
+<div class="ui" id="top">
+ <span class="ttl">🕳️ رحلة تحت التربة</span>
+ <button class="chip" data-z="0">١ 🌱 غابة الشعيرات</button>
+ <button class="chip" data-z="1">٢ 💨 جيوب الهواء</button>
+ <button class="chip" data-z="2">٣ 💧 الفيضان</button>
+ <button class="chip lock" id="chChallenge">🏁 التحدي</button>
+</div>
+<div class="ui" id="hint"><span class="jzslot"></span><div class="bub"><button class="say" aria-label="استمع">🔊</button><span class="txt"></span></div></div>
+
+<div class="overlay on" id="intro"><div class="panel">
+ <p class="big">🔬</p>
+ <h2>صغّرك جُذيْر إلى حجم حبة رمل!</h2>
+ <p>أنت الآن <b>داخل التربة</b>، بين الحبيبات والجذور. ابحث عن <b>ثلاث دوائر ذهبية</b> واكتشف أسرار الجذور، ثم واجه <b>التحدي الأخير</b>.</p>
+ <p class="small">📱 حرّك الجهاز أو اسحب بإصبعك لتنظر حولك (فوق وتحت أيضًا!). 💻 على الحاسوب: اسحب بالفأرة. ويمكنك ضغط أسماء المناطق في الأعلى لتتجه إليها.</p>
+ <button class="btn gold" id="go">🚀 ابدأ الرحلة</button> <a class="btn ghost" href="../index.html">🏠 الرئيسية</a>
+</div></div>
+
+<div class="overlay" id="panelBox"><div class="panel" id="panel"></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$$('.jzslot').forEach(s=>s.appendChild($('#jz').content.cloneNode(true)));
+/* ---------- speech & sound ---------- */
+let voice=null;function pv(){voice=speechSynthesis.getVoices().find(x=>/^ar/i.test(x.lang))||null;}
+if('speechSynthesis' in window){pv();speechSynthesis.onvoiceschanged=pv;}
+function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,''));u.lang='ar-SA';if(voice)u.voice=voice;u.rate=.92;speechSynthesis.speak(u);}
+let AC=null;function beep(f=660,d=.12,type='sine',v=.12){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d);}catch(e){}}
+const good=()=>{beep(660);setTimeout(()=>beep(880),110);},bad=()=>beep(220,.2,'triangle');
+function say(t){$('#hint .txt').innerHTML=t;}
+document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b)speak(b.parentElement.querySelector('.txt, .speak-src')?.textContent||'');});
+
+/* ---------- state ---------- */
+const KEY='gd_journey_v1';
+let S=JSON.parse(localStorage.getItem(KEY)||'{"z":[false,false,false],"done":false}');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+
+/* ---------- canvas helpers ---------- */
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function hotspotCanvas(num,emoji,label,done){
+ const cv=document.createElement('canvas');cv.width=512;cv.height=400;const c=cv.getContext('2d');
+ c.beginPath();c.arc(256,140,120,0,Math.PI*2);c.fillStyle=done?'#2e8b57':'#f2b705';c.fill();c.lineWidth=14;c.strokeStyle='#fff8e6';c.stroke();
+ c.font='110px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(done?'✅':emoji,256,146);
+ rr(c,36,286,440,96,40);c.fillStyle='#fff8e6';c.fill();c.lineWidth=8;c.strokeStyle=done?'#2e8b57':'#9b7400';c.stroke();
+ c.direction='rtl';c.font='900 52px Tajawal, Tahoma, sans-serif';c.fillStyle='#1f5f3a';c.fillText(num+'  '+label,256,336);
+ return cv;}
+function skyCanvas(){
+ const cv=document.createElement('canvas');cv.width=2048;cv.height=1024;const c=cv.getContext('2d');
+ const g=c.createLinearGradient(0,0,0,1024);g.addColorStop(0,'#c9a46a');g.addColorStop(.08,'#8a5d35');g.addColorStop(.45,'#5a3a22');g.addColorStop(1,'#24160b');
+ c.fillStyle=g;c.fillRect(0,0,2048,1024);
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let i=0;i<5200;i++){const x=rnd()*2048,y=rnd()*1024,r=1+rnd()*(y<120?3:7);const l=rnd();c.fillStyle=l<.5?`rgba(30,18,8,${.25+rnd()*.4})`:`rgba(210,170,120,${.12+rnd()*.25})`;c.beginPath();c.ellipse(x,y,r*1.3,r,rnd()*3,0,7);c.fill();}
+ for(let i=0;i<70;i++){const x=rnd()*2048,y=200+rnd()*780,r=12+rnd()*28;c.fillStyle=`hsl(${25+rnd()*15},${18+rnd()*20}%,${30+rnd()*25}%)`;c.beginPath();c.ellipse(x,y,r*1.4,r,rnd()*3,0,7);c.fill();}
+ /* light from the surface */
+ const lg=c.createRadialGradient(1024,0,10,1024,0,500);lg.addColorStop(0,'rgba(255,240,190,.55)');lg.addColorStop(1,'rgba(255,240,190,0)');c.fillStyle=lg;c.fillRect(0,0,2048,520);
+ return cv;}
+
+/* ---------- billboard ---------- */
+AFRAME.registerComponent('billboard',{tick(){const cam=this.el.sceneEl.camera;if(!cam)return;const q=new THREE.Quaternion();cam.getWorldQuaternion(q);this.el.object3D.quaternion.copy(q);}});
+
+/* ---------- world builder ---------- */
+const ROOT_MATS=[];let HAIRS=null;
+const ZONES=[
+ {pos:[0,1.15,-3.4],emoji:'🌱',label:'غابة الشعيرات',yaw:0,pitch:-5},
+ {pos:[3.4,1.0,-0.4],emoji:'💨',label:'جيوب الهواء',yaw:-85,pitch:-5},
+ {pos:[-3.4,1.0,-0.4],emoji:'💧',label:'الفيضان',yaw:85,pitch:-5}
+];
+AFRAME.registerComponent('soilworld',{init(){
+ const el=this.el,sc=el.sceneEl,o=el.object3D;
+ /* sky */
+ const sky=document.createElement('a-sky');sky.setAttribute('radius',30);sky.setAttribute('material',{src:skyCanvas(),fog:false});sc.appendChild(sky);
+ /* soil grains (instanced) */
+ const geo=new THREE.DodecahedronGeometry(1,0);const mat=new THREE.MeshStandardMaterial({roughness:1,flatShading:true});
+ const N=340,inst=new THREE.InstancedMesh(geo,mat,N);const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3(),col=new THREE.Color();
+ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;let k=0;
+ while(k<N){p.set((rnd()-.5)*28,(rnd()-.5)*20,(rnd()-.5)*28);const d=p.length();if(d<2.6||d>14)continue;
+  if(ZONES.some(z=>p.distanceTo(new THREE.Vector3(...z.pos))<1.6))continue;
+  q.setFromEuler(new THREE.Euler(rnd()*3,rnd()*3,rnd()*3));const sz=.18+rnd()*.55;s.set(sz*(1+rnd()*.5),sz,sz*(1+rnd()*.4));m.compose(p,q,s);inst.setMatrixAt(k,m);
+  col.setHSL(.07+rnd()*.04,.25+rnd()*.3,.22+rnd()*.25);inst.setColorAt(k,col);k++;}
+ o.add(inst);
+ /* roots as tubes */
+ const rootMat=()=>{const mm=new THREE.MeshStandardMaterial({color:'#ead6ad',roughness:.8});ROOT_MATS.push(mm);return mm;};
+ const tube=(pts,r)=>{const cu=new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a)));const t=new THREE.Mesh(new THREE.TubeGeometry(cu,48,r,10,false),rootMat());o.add(t);return cu;};
+ tube([[0,12,-4.6],[0,5,-4.6],[0.2,1,-4.5],[-0.1,-3,-4.7],[0.1,-9,-4.8]],.42);
+ tube([[0.1,0.6,-4.5],[1.6,0,-3.2],[3.4,-0.4,-1.3],[4.8,-1.2,0.4],[6.5,-2.4,1.6]],.2);
+ tube([[-0.1,-0.4,-4.6],[-1.8,-0.9,-3.2],[-3.6,-1.2,-1.0],[-5,-2,0.6],[-6.8,-3,1.8]],.2);
+ tube([[0,3,-4.6],[-1.5,2.3,-6],[-3,1.2,-8]],.14);tube([[0,-5,-4.7],[1.8,-6,-6.5],[3,-7.5,-8]],.14);
+ /* root hairs on the main root, facing the camera */
+ const hg=new THREE.CylinderGeometry(.012,.012,1,5);hg.translate(0,.5,0);const hm=new THREE.MeshStandardMaterial({color:'#fff4dc',roughness:.7});ROOT_MATS.push(hm);
+ const NH=220;HAIRS=new THREE.InstancedMesh(hg,hm,NH);
+ for(let i=0;i<NH;i++){const y=-1.6+rnd()*3.4,a=rnd()*Math.PI*2;const len=.35+rnd()*.45;
+  const base=new THREE.Vector3(Math.cos(a)*.4,y,-4.55+Math.sin(a)*.4);const dir=new THREE.Vector3(Math.cos(a),(rnd()-.5)*.5,Math.sin(a)).normalize();
+  q.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);s.set(1,len,1);m.compose(base,q,s);HAIRS.setMatrixAt(i,m);}
+ o.add(HAIRS);
+ /* water droplets near the hairs */
+ const dg=new THREE.SphereGeometry(.06,10,8),dm=new THREE.MeshStandardMaterial({color:'#5aa9e6',transparent:true,opacity:.85,roughness:.1});
+ for(let i=0;i<26;i++){const d=new THREE.Mesh(dg,dm);const a=rnd()*Math.PI*2;d.position.set(Math.cos(a)*(.9+rnd()*.8),-1.4+rnd()*3,-4.55+Math.sin(a)*(.9+rnd()*.8));d.scale.setScalar(.7+rnd()*1.2);o.add(d);}
+ /* air bubbles (clickable entities) */
+ const bubbles=[[3.9,-0.1,-1.1],[4.4,0.5,0.3],[3.6,-0.9,0.6],[4.9,-0.6,-0.4],[4.2,0.9,-0.8],[3.5,0.2,1.2],[5.0,0.3,0.9],[4.0,-1.4,-0.3]];
+ bubbles.forEach((b,i)=>{const e=document.createElement('a-sphere');e.setAttribute('radius',.22+(i%3)*.08);e.setAttribute('position',b.join(' '));
+  e.setAttribute('material',{color:'#f4fbff',opacity:.55,transparent:true,emissive:'#bfe6ff',emissiveIntensity:.35,roughness:.1});
+  e.setAttribute('animation__f',{property:'position',to:`${b[0]} ${b[1]+.12} ${b[2]}`,dir:'alternate',loop:true,dur:1400+i*170,easing:'easeInOutSine'});
+  e.classList.add('bubble');e.dataset.i=i;el.appendChild(e);});
+ /* puddle/drip in the flood zone */
+ const pd=document.createElement('a-entity');pd.setAttribute('position','-4.3 0 -0.4');
+ pd.innerHTML='<a-sphere radius="0.12" material="color:#5aa9e6;opacity:.9;transparent:true" animation="property:position;from:0 1.4 0;to:0 -1.4 0;loop:true;dur:1600;easing:easeInQuad"></a-sphere><a-sphere radius="0.09" material="color:#5aa9e6;opacity:.9;transparent:true" animation="property:position;from:0.4 1.4 0.2;to:0.4 -1.4 0.2;loop:true;dur:1600;delay:700;easing:easeInQuad"></a-sphere>';
+ el.appendChild(pd);
+ /* hotspots */
+ ZONES.forEach((z,i)=>{const h=document.createElement('a-image');h.setAttribute('id','hs'+i);h.setAttribute('position',z.pos.join(' '));h.setAttribute('width',1.25);h.setAttribute('height',.98);
+  h.setAttribute('material',{src:hotspotCanvas(['١','٢','٣'][i],z.emoji,z.label,S.z[i]),transparent:true,fog:false,alphaTest:.05});
+  h.setAttribute('billboard','');h.setAttribute('animation',{property:'scale',to:'1.12 1.12 1.12',dir:'alternate',loop:true,dur:900,easing:'easeInOutSine'});
+  h.classList.add('clickable');h.addEventListener('tap',()=>openZone(i));el.appendChild(h);});
+}});
+function refreshHotspot(i){const h=$('#hs'+i);if(h)h.setAttribute('material','src',hotspotCanvas(['١','٢','٣'][i],ZONES[i].emoji,ZONES[i].label,S.z[i]));}
+
+/* ---------- camera turning ---------- */
+function lookTo(yaw,pitch){const lc=$('#cam').components['look-controls'];if(!lc)return;lc.yawObject.rotation.y=THREE.MathUtils.degToRad(yaw);lc.pitchObject.rotation.x=THREE.MathUtils.degToRad(pitch);}
+$$('#top .chip[data-z]').forEach(b=>b.onclick=()=>{const z=ZONES[+b.dataset.z];lookTo(z.yaw,z.pitch);say(`هذه منطقة «${z.label}». المس الدائرة الذهبية.`);});
+$('#chChallenge').onclick=()=>{if(S.z.every(Boolean))openChallenge();else say('أكمل المناطق الثلاث أولًا، ثم يُفتح التحدي 🔒.');};
+function refreshChips(){$$('#top .chip[data-z]').forEach(b=>b.classList.toggle('done',S.z[+b.dataset.z]));$('#chChallenge').classList.toggle('lock',!S.z.every(Boolean));$('#chChallenge').classList.toggle('done',S.done);}
+
+/* ---------- panel & question helper ---------- */
+function openPanel(html){$('#panel').innerHTML=html;$('#panelBox').classList.add('on');$('#panel').scrollTop=0;}
+function closePanel(){$('#panelBox').classList.remove('on');speechSynthesis&&speechSynthesis.cancel();}
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closePanel();});
+function ask(box,{q,o,a,hint,ok,predict},onDone){
+ let wrong=0;box.innerHTML=`<div class="q">${q}</div>${o.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join('')}<div class="fbx"></div>`;
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,f=box.querySelector('.fbx');
+  if(predict){b.classList.add('right');box.querySelectorAll('.opt').forEach(x=>x.disabled=true);f.innerHTML=`<div class="fb hint">📓 سجّلنا توقّعك: «${o[i]}». ${ok}</div>`;beep(600);onDone&&onDone(i);return;}
+  if(i===a){b.classList.add('right');box.querySelectorAll('.opt').forEach(x=>x.disabled=true);f.innerHTML=`<div class="fb ok">✅ ${ok}</div>`;good();onDone&&onDone();}
+  else{b.classList.add('wrong');b.disabled=true;wrong++;bad();f.innerHTML=wrong>=2?`<div class="fb hint">💡 تلميح: ${hint}</div>`:`<div class="fb no">ليس بعد… فكّر في ما رأيته وحاول مرة أخرى.</div>`;}});
+}
+function finishZone(i,msg){S.z[i]=true;save();refreshHotspot(i);refreshChips();
+ const left=S.z.filter(x=>!x).length;
+ say(left?`${msg} بقي ${left===1?'منطقة واحدة':'منطقتان'}. اضغط أسماء المناطق في الأعلى لتتجه إليها.`:`${msg} أكملت المناطق الثلاث! 🏁 اضغط «التحدي» في الأعلى.`);}
+
+/* ---------- ZONE 1: root hairs + sponge game ---------- */
+const rootSVG=(hairs,id)=>`<svg viewBox="0 0 200 170" width="100%" style="max-width:220px"><rect width="200" height="170" rx="14" fill="#6b4a2b"/>${Array.from({length:22},(_,i)=>`<circle cx="${(i*53)%200}" cy="${(i*37)%170}" r="${3+(i%3)}" fill="#5aa9e6" opacity=".8"/>`).join('')}<rect x="88" y="0" width="24" height="170" rx="10" fill="#ead6ad"/>${hairs?Array.from({length:26},(_,i)=>{const y=12+i*6,l=i%2?1:-1;return `<path d="M${l>0?112:88} ${y}l${l*(28+(i%4)*8)} ${(i%3)-1}" stroke="#fff4dc" stroke-width="2.5"/>`;}).join(''):''}<g id="${id}"></g></svg>`;
+function openZone(i){[zone1,zone2,zone3][i]();}
+function zone1(){
+ openPanel(`<button class="say">🔊</button><h2>🌱 غابة الشعيرات</h2>
+ <p class="speak-src">انظر إلى الجذر الكبير أمامك: عليه <b>خيوط بيضاء رفيعة جدًا</b> اسمها <b>الشعيرات الجذرية</b>. هل لها فائدة؟ لنجرّب «لعبة الإسفنجة»!</p>
+ <div class="two"><div><h3>جذر أ: بشعيرات</h3>${rootSVG(true,'dA')}<div class="count" id="cA">0</div>قطرة</div><div><h3>جذر ب: بلا شعيرات</h3>${rootSVG(false,'dB')}<div class="count" id="cB">0</div>قطرة</div></div>
+ <div id="z1q"></div><div id="z1run" class="center"></div><div id="z1why"></div>
+ <p class="center"><button class="btn ghost" data-close>↩ عُد إلى التربة</button></p>`);
+ ask($('#z1q'),{q:'🔮 توقّع: في ١٠ ثوانٍ، أيّ الجذرين سيمتص قطرات ماء أكثر؟',o:['جذر أ: بشعيرات','جذر ب: بلا شعيرات','سيمتصان العدد نفسه'],a:0,predict:true,ok:'لنتحقق بالتجربة!'},(pred)=>{
+  $('#z1run').innerHTML='<button class="btn gold" id="runSponge">⏱️ شغّل التجربة (١٠ ثوانٍ)</button>';
+  $('#runSponge').onclick=function(){this.disabled=true;let t=0,a=0,b=0;const iv=setInterval(()=>{t++;a+=3;b+=1;$('#cA').textContent=a;$('#cB').textContent=b;beep(500+t*20,.05);this.textContent=`⏱️ ${10-t}`;
+   if(t>=10){clearInterval(iv);this.textContent='انتهت التجربة';
+    $('#z1why').innerHTML=pred===0?'<div class="fb ok">✅ توقّعك صحيح: الجذر ذو الشعيرات امتص أكثر.</div>':'<div class="fb no">🔎 النتيجة خالفت توقّعك، وهذا ما يفعله العلماء: يغيّرون رأيهم حين يرون الدليل.</div>';const wb=document.createElement('div');$('#z1why').appendChild(wb);
+    ask(wb,{q:`💡 جذر أ امتص ${a} قطرة، وجذر ب ${b} فقط. لماذا؟`,o:['لأن الشعيرات تزيد المساحة التي تلمس الماء في التربة، فيمتص الجذر ماءً أكثر','لأن الشعيرات تصنع الماء','لأن الجذر ب أقصر'],a:0,hint:'تخيّل إسفنجة كبيرة وإسفنجة صغيرة: أيّهما تمسح ماءً أكثر؟ ولماذا؟',ok:'بالضبط! الشعيرات الجذرية تزيد مساحة الامتصاص، فيصل ماء أكثر إلى النبات.'},()=>{
+     $('#z1why').insertAdjacentHTML('beforeend','<p class="center"><button class="btn" data-close>✔ أنهيتُ المنطقة</button></p>');finishZone(0,'رائع! اكتشفت سرّ الشعيرات الجذرية 🌱.');});}},1000);};
+ });
+}
+
+/* ---------- ZONE 2: air pockets ---------- */
+let bubbleMode=false,bubbleCount=0;
+function zone2(){
+ openPanel(`<button class="say">🔊</button><h2>💨 جيوب الهواء</h2>
+ <p class="speak-src">بين حبيبات التربة <b>فراغات صغيرة</b> مملوءة <b>بالهواء</b>. الجذور تحتاج إلى هذا الهواء لتبقى حيّة وتعمل، كأنها <b>تتنفس</b> منه.</p>
+ <p><b>مهمتك:</b> عُد إلى التربة و<b>المس ٣ فقاعات هواء</b> قرب الجذر لتوصلها إليه.</p>
+ <p class="center"><button class="btn gold" id="startBub">💨 هيا ألمس الفقاعات</button></p>`);
+ $('#startBub').onclick=()=>{closePanel();bubbleMode=true;bubbleCount=0;const z=ZONES[1];lookTo(z.yaw,z.pitch);say('المس <b>٣ فقاعات هواء</b> بيضاء قرب الجذر. 💨 (0 / 3)');
+  $$('.bubble').forEach(b=>{b.classList.add('clickable');b.setAttribute('material','emissiveIntensity',.9);});};
+}
+AFRAME.registerComponent('bubble-clicks',{init(){this.el.addEventListener('tap',e=>{const b=e.target;if(!bubbleMode||!b.classList.contains('bubble')||b.dataset.used)return;
+ b.dataset.used=1;b.classList.remove('clickable');b.removeAttribute('animation__f');const p=b.getAttribute('position');
+ b.setAttribute('animation__go',{property:'position',to:`${p.x*.55} ${p.y*.7} ${-2.4+p.z*.2}`,dur:700,easing:'easeInQuad'});b.setAttribute('animation__s',{property:'scale',to:'0.1 0.1 0.1',dur:700,easing:'easeInQuad'});
+ setTimeout(()=>b.setAttribute('visible',false),720);
+ ROOT_MATS.forEach(m=>{m.emissive=new THREE.Color('#ffe9a8');m.emissiveIntensity=.35;});setTimeout(()=>ROOT_MATS.forEach(m=>m.emissiveIntensity=0),500);
+ bubbleCount++;beep(700+bubbleCount*90,.12);say(`أحسنت! الجذر أخذ الهواء 💨 (${bubbleCount} / 3)`);
+ if(bubbleCount>=3){bubbleMode=false;$$('.bubble').forEach(x=>{x.classList.remove('clickable');x.setAttribute('material','emissiveIntensity',.35);});setTimeout(zone2q,700);}});}});
+$('#world').setAttribute('bubble-clicks','');
+function zone2q(){
+ openPanel(`<h2>💨 جيوب الهواء</h2><p>أوصلتَ الهواء إلى الجذر، فأضاء ✨.</p><div id="z2a"></div><div id="z2b"></div>`);
+ ask($('#z2a'),{q:'ماذا تأخذ الجذور من الفراغات الصغيرة بين حبيبات التربة؟',o:['الهواء','ضوء الشمس','السكر'],a:0,hint:'ما الذي كان داخل الفقاعات البيضاء التي لمستها؟',ok:'نعم! الجذور تأخذ الهواء من فراغات التربة.'},()=>{
+  ask($('#z2b'),{q:'🔮 توقّع: لو امتلأت كل هذه الفراغات بالماء، ماذا سيحدث للجذور؟',o:['لن يتغير شيء','لن تجد الجذور هواءً، فتتضرر','ستنمو أسرع لأن الماء كثير'],a:1,predict:true,ok:'ستتحقق منه في منطقة «الفيضان» 💧.'},()=>{
+   $('#z2b').insertAdjacentHTML('beforeend','<p class="center"><button class="btn" data-close>✔ أنهيتُ المنطقة</button></p>');finishZone(1,'ممتاز! عرفتَ أن الجذور تحتاج إلى الهواء 💨.');});});
+}
+
+/* ---------- ZONE 3: flood ---------- */
+let flood=0;
+const plantTop=lv=>{const c=['#4f9e3f','#7d9a3a','#a49035','#8a6a2a'][lv],bend=[0,18,38,60][lv];
+ return `<svg viewBox="0 0 200 150" width="100%" style="max-width:240px"><rect width="200" height="150" rx="14" fill="#dff1ff"/><rect y="112" width="200" height="38" fill="${lv?'#4a2f1b':'#7a5232'}"/>${lv>=2?'<ellipse cx="100" cy="114" rx="70" ry="6" fill="#5aa9e6" opacity=".8"/>':''}<path d="M100 112 Q100 70 ${100+bend*.6} ${40+bend*.4}" stroke="${c}" stroke-width="6" fill="none"/><ellipse cx="${80+bend*.3}" cy="${66+bend*.5}" rx="20" ry="8" fill="${c}" transform="rotate(${20+bend} ${80+bend*.3} ${66+bend*.5})"/><ellipse cx="${120+bend*.4}" cy="${56+bend*.5}" rx="20" ry="8" fill="${c}" transform="rotate(${-20+bend} ${120+bend*.4} ${56+bend*.5})"/><text x="100" y="20" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="15" fill="#1d2b22">النبتة فوق سطح التربة</text></svg>`;};
+function setFlood(lv){flood=lv;const w=$('#waterLevel'),t=$('#waterTint');w.setAttribute('visible',lv>0);t.setAttribute('visible',lv>0);
+ w.setAttribute('animation',{property:'position',to:`0 ${[-9,-4,-0.5,2.4][lv]} 0`,dur:1200,easing:'easeInOutSine'});
+ t.setAttribute('material','opacity',[0,.12,.22,.32][lv]);
+ $('#scene').setAttribute('fog',{color:lv?['#3b2616','#2f4a5e','#2a4d6b','#244c70'][lv]:'#3b2616',density:.045+lv*.01});
+ $$('.bubble').forEach((b,i)=>{if(!b.dataset.used)b.setAttribute('visible',i>=lv*3);});
+ const dark=new THREE.Color('#ead6ad').lerp(new THREE.Color('#4a3524'),lv/3);ROOT_MATS.forEach(m=>m.color.copy(dark));}
+function zone3(){
+ openPanel(`<button class="say">🔊</button><h2>💧 الفيضان</h2>
+ <p class="speak-src">ماذا يحدث لو سقينا النبتة <b>كثيرًا جدًا</b>؟ اضغط «زِد الري» ثلاث مرات، وراقب: الفقاعات، ولون الجذور، والنبتة فوق السطح.</p>
+ <div class="two"><div>${'<div id="pt"></div>'}</div><div><p id="flLbl" style="font-weight:900">مستوى الري: عادي</p><button class="btn gold waterbtn" id="addW">💧 زِد الري</button><p class="small">ستتغير التربة من حولك أيضًا. يمكنك إغلاق اللوحة والنظر حولك ثم العودة.</p></div></div>
+ <div id="z3q"></div>`);
+ const lbl=['عادي','كثير','كثير جدًا','التربة مشبعة تمامًا!'];
+ const upd=()=>{$('#pt').innerHTML=plantTop(flood);$('#flLbl').textContent='مستوى الري: '+lbl[flood];if(flood>=3){$('#addW').disabled=true;q3();}};
+ upd();$('#addW').onclick=()=>{if(flood<3){setFlood(flood+1);beep(300-flood*40,.3,'sine',.15);upd();}};
+ let asked=false;function q3(){if(asked)return;asked=true;
+  ask($('#z3q'),{q:'🤔 التربة مليئة بالماء، لكن النبتة ذبلت! لماذا؟',o:['لأن الماء ملأ جيوب الهواء، فلم تجد الجذور هواءً فتضررت ولم تعد تمتص الماء جيدًا','لأن الماء ما زال قليلًا','لأن الأوراق شربت الماء كله'],a:0,hint:'ماذا حدث للفقاعات البيضاء عندما ارتفع الماء؟ وماذا تحتاج الجذور منها؟',ok:'أحسنت! الري الزائد يخنق الجذور: لا هواء ← جذور متضررة داكنة ← لا تمتص الماء ← ذبول، رغم أن التربة مبلّلة.'},()=>{
+   $('#z3q').insertAdjacentHTML('beforeend','<p class="center"><button class="btn ghost" id="dry">☀️ أعد التربة إلى حالتها</button> <button class="btn" data-close>✔ أنهيتُ المنطقة</button></p>');
+   $('#dry').onclick=()=>{setFlood(0);upd();$('#addW').disabled=false;};
+   finishZone(2,'اكتشفت سببًا خادعًا لضعف النمو: الري الزائد 💧.');});}
+}
+
+/* ---------- final challenge ---------- */
+const potSVG=(dry)=>`<svg viewBox="0 0 200 170" width="100%" style="max-width:200px"><rect width="200" height="170" rx="14" fill="#eef7ff"/><path d="M50 110h100l-12 52h-76z" fill="#c0703a" stroke="#7a3e17" stroke-width="3"/><rect x="46" y="102" width="108" height="14" rx="4" fill="${dry?'#d9b98a':'#3a2414'}"/>${dry?'<path d="M60 108l10 4 6-5 9 6M110 107l8 5 10-4 8 5" stroke="#8a6a3a" stroke-width="2" fill="none"/>':'<ellipse cx="100" cy="104" rx="46" ry="5" fill="#5aa9e6"/><circle cx="72" cy="104" r="3" fill="#bfe6ff"/><circle cx="128" cy="103" r="2.5" fill="#bfe6ff"/>'}<path d="M100 104 Q100 70 128 58" stroke="#9a8c37" stroke-width="5" fill="none"/><ellipse cx="128" cy="66" rx="16" ry="6" fill="#a99a3d" transform="rotate(65 128 66)"/><ellipse cx="108" cy="80" rx="15" ry="6" fill="#a99a3d" transform="rotate(70 108 80)"/><text x="100" y="22" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="15">${dry?'تربة جافة متشققة':'تربة مشبعة بالماء'}</text></svg>`;
+function openChallenge(){
+ if(flood)setFlood(0);
+ openPanel(`<button class="say">🔊</button><h2>🏁 التحدي الأخير: هل نسقي كليهما؟</h2>
+ <p class="speak-src">نبتتان <b>ذابلتان</b>. صاحب المزرعة يريد أن يسقي الاثنتين. افحص التربة، ثم قرّر لكل نبتة وبرّر قرارك.</p>
+ <div class="two"><div><h3>النبتة ١</h3>${potSVG(true)}</div><div><h3>النبتة ٢</h3>${potSVG(false)}</div></div>
+ <div id="c1"></div><div id="c2"></div><div id="c3"></div><div id="c4"></div>`);
+ ask($('#c1'),{q:'قرارك للنبتة ١ (تربة جافة):',o:['نسقيها','لا نسقيها'],a:0,hint:'هل في التربة الجافة ماء تمتصه الجذور؟',ok:'صحيح: نسقيها.'},()=>
+ ask($('#c2'),{q:'لماذا نسقي النبتة ١؟',o:['لأن الجذور لا تجد ماءً تمتصه في التربة الجافة، فلا يصل الماء إلى الأوراق','لأن لون الأصيص فاتح','لأن كل نبتة ذابلة تحتاج دائمًا إلى ماء'],a:0,hint:'فكّر في وظيفة الجذور، وما الذي ينقصها هنا.',ok:'تبرير دقيق!'},()=>
+ ask($('#c3'),{q:'قرارك للنبتة ٢ (تربة مشبعة بالماء):',o:['نسقيها أكثر','لا نسقيها، ونتركها حتى تجف التربة قليلًا ويدخلها الهواء'],a:1,hint:'تذكّر ما رأيته في منطقة «الفيضان».',ok:'قرار محقق خبير! 👏'},()=>
+ ask($('#c4'),{q:'ما القاعدة التي اكتشفتها في رحلتك؟',o:['الجذور تحتاج إلى الماء فقط، وكلما زاد كان أفضل','الجذور تحتاج إلى الماء والهواء معًا','الجذور لا تحتاج إلى شيء'],a:1,hint:'ماذا حدث للجذور عندما غاب الماء؟ وعندما غاب الهواء؟',ok:'هذه هي القاعدة! الذبول وحده لا يكفي للحكم: يجب أن نفحص التربة أولًا.'},()=>{
+  $('#c4').insertAdjacentHTML('beforeend','<div class="rule">🌱 الجذور تحتاج إلى الماء <u>والهواء</u> معًا</div><p class="center"><button class="btn gold" id="toDone">🏅 استلم شارتي</button></p>');
+  $('#toDone').onclick=done;}))));
+}
+function done(){S.done=true;save();refreshChips();
+ openPanel(`<div class="center"><svg class="medal" viewBox="0 0 220 220"><path d="M70 0h30l20 60h-30zM150 0h-30l-20 60h30z" fill="#1f5f3a"/><circle cx="110" cy="130" r="78" fill="#f2b705" stroke="#9b7400" stroke-width="6"/><circle cx="110" cy="130" r="60" fill="#fff8e6" stroke="#ffe680" stroke-width="4"/><text x="110" y="128" text-anchor="middle" font-size="54">🕳️</text><text x="110" y="176" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="18" fill="#3b2406">محقق خبير</text></svg>
+ <h2>نلتَ شارة «محقق خبير» 🎉</h2>
+ <p>اكتشفت: الشعيرات الجذرية تزيد الامتصاص، والجذور تحتاج إلى الهواء، والري الزائد قد يسبب الذبول مثل العطش تمامًا.</p>
+ <p><b>نصيحة المحقق:</b> قبل أن تحكم على نبتة ذابلة، افحص التربة والجذور والساق والأوراق. ستحتاج هذا في <b>قضية مزرعة البديع</b>!</p>
+ <a class="btn gold" href="assessment.html">📝 ابدأ تقييم المسار</a> <button class="btn ghost" data-close>🔭 تجوّل مرة أخرى</button></div>`);}
+
+/* ---------- tap detection (tap = press and release without dragging) ---------- */
+(function(){const sc=document.querySelector('a-scene');let down=null;
+ const pt=e=>e.changedTouches?e.changedTouches[0]:e;
+ const onDown=e=>{const p=pt(e);down={x:p.clientX,y:p.clientY,t:Date.now()};};
+ const onUp=e=>{if(!down)return;const p=pt(e),dx=p.clientX-down.x,dy=p.clientY-down.y;const ok=Math.hypot(dx,dy)<10&&Date.now()-down.t<700;down=null;if(!ok)return;
+  const cv=sc.canvas,r=cv.getBoundingClientRect();const v=new THREE.Vector2((p.clientX-r.left)/r.width*2-1,-((p.clientY-r.top)/r.height)*2+1);
+  const ray=new THREE.Raycaster();ray.setFromCamera(v,sc.camera);
+  const els=[...document.querySelectorAll('.clickable')].filter(el=>el.object3D.visible);
+  const hits=ray.intersectObjects(els.map(el=>el.object3D),true);
+  if(hits.length){let o=hits[0].object;while(o&&!o.el)o=o.parent;let el=o&&o.el;while(el&&!el.classList.contains('clickable'))el=el.parentElement;if(el)el.emit('tap',null,true);}};
+ sc.addEventListener('loaded',()=>{const cv=sc.canvas;cv.addEventListener('mousedown',onDown);cv.addEventListener('mouseup',onUp);cv.addEventListener('touchstart',onDown,{passive:true});cv.addEventListener('touchend',onUp);});
+})();
+
+/* ---------- start ---------- */$('#go').onclick=()=>{$('#intro').classList.remove('on');beep(520);
+ if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){DeviceOrientationEvent.requestPermission().catch(()=>{});}
+ if(S.done) say('عدتَ أيها المحقق الخبير! تجوّل كما تشاء، أو افتح «التحدي» مرة أخرى.');
+ else say('أنت داخل التربة! 👀 انظر حولك. ابحث عن <b>الدوائر الذهبية</b> والمسها، أو اضغط أسماء المناطق في الأعلى.');};
+refreshChips();say('اضغط «ابدأ الرحلة» لتدخل التربة.');
+</script>
+</body>
+</html>

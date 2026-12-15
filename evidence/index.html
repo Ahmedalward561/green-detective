@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>حقيبة الأدلة – دفتر الأدلة – مختبر المحقق الأخضر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+:root{--green:#1f5f3a;--green2:#2e8b57;--gold:#f2b705;--cream:#fff8e6;--ink:#1d2b22;--blue:#1565c0;--orange:#e65100;--purple:#6a1b9a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;color:var(--ink);background:var(--cream)}
+body{background:radial-gradient(circle at 15% 10%,#fff 0,#fff8e6 40%,#f3ead0 100%) fixed;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:12px 14px 30px}
+.screen{display:none}.screen.on{display:block}
+.hero{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#6d3b1f,#8d5a2b);color:#fff;border-radius:28px;padding:16px 20px;box-shadow:0 8px 0 #4a2712}
+.hero h1{margin:0;font-size:30px;font-weight:900}.hero p{margin:4px 0 0;font-size:18px}
+.hero .jz{width:96px;height:118px;flex:0 0 96px;background:#fff8e6;border-radius:22px;padding:6px}
+.steps{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.step{flex:1;min-width:120px;background:#fff;border:3px solid #e8dcc0;border-radius:18px;padding:8px;text-align:center;font-weight:900;color:#8a7a5a;font-size:17px}
+.step.on{border-color:var(--gold);color:var(--ink);background:#fffbe9}.step.done{border-color:var(--green2);color:var(--green2)}
+.guidebar{display:flex;gap:10px;align-items:center;margin:12px 0}
+.guidebar .jz{flex:0 0 70px;width:70px;height:86px}
+.bubble{flex:1;background:#fffbe9;border:3px solid var(--gold);border-radius:20px;padding:10px 14px;font-size:20px;line-height:1.6;font-weight:700}
+.bubble.ok{border-color:var(--green2);background:#eaf8ea}.bubble.no{border-color:#e67e22;background:#fff3e6}
+.say{background:var(--gold);border:0;border-radius:50%;width:40px;height:40px;font-size:19px;float:left;margin-right:8px;box-shadow:0 3px 0 #9b7400}
+.lens{background:#fff;border-radius:24px;border:4px solid #e8dcc0;padding:14px 16px;margin:14px 0;box-shadow:0 6px 0 #e0d2ad}
+.lens h2{margin:0 0 6px;font-size:24px}
+.lens.water{border-color:#90caf9}.lens.water h2{color:var(--blue)}
+.lens.sun{border-color:#ffcc80}.lens.sun h2{color:var(--orange)}
+.lens.grow{border-color:#ce93d8}.lens.grow h2{color:var(--purple)}
+.q{font-size:20px;font-weight:900;margin:10px 0 6px}
+.opt{display:block;width:100%;text-align:right;background:#f7f3e6;border:3px solid transparent;border-radius:16px;padding:10px 12px;font-size:19px;font-weight:700;margin:6px 0;color:var(--ink)}
+.opt.pick{border-color:var(--gold);background:#fff6d6}
+.opt.right{border-color:var(--green2);background:#e5f6e5}
+.opt.wrong{border-color:#e67e22;background:#fff3e6}
+.fb{border-radius:14px;padding:8px 12px;margin-top:6px;font-size:18px;display:none}.fb.on{display:block}
+.fb.ok{background:#e5f6e5;color:#14502c}.fb.no{background:#fff3d6;color:#6b4300}
+.cmp{background:#eef7ee;border-radius:14px;padding:8px 12px;margin-top:8px;font-size:17px;display:none}.cmp.on{display:block}
+.btn{background:var(--green);color:#fff;border:0;border-radius:18px;padding:13px 22px;font-size:21px;font-weight:900;box-shadow:0 5px 0 #123b24;text-decoration:none;display:inline-block}
+.btn.gold{background:var(--gold);color:#3b2406;box-shadow:0 5px 0 #9b7400}
+.btn.ghost{background:#fff;color:var(--green);border:3px solid var(--green);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{background:none;border:2px dashed var(--gold);border-radius:12px;padding:4px 10px;font-size:16px;font-weight:700;color:#7a5a00;margin-top:6px}
+.center{text-align:center}
+.arbox{background:linear-gradient(135deg,#1f5f3a,#2e8b57);color:#fff;border-radius:26px;padding:18px;margin:14px 0;text-align:center}
+.arbox h2{margin:0 0 6px;font-size:26px}.arbox ol{text-align:right;font-size:19px;line-height:1.8;margin:8px 0}
+.arbox .btn{background:var(--gold);color:#3b2406;box-shadow:0 5px 0 #9b7400;font-size:23px}
+model-viewer{width:100%;height:420px;background:#e9f1e0;border-radius:22px;border:4px solid #e8dcc0;--poster-color:#e9f1e0}
+.pts{background:#fff;border:3px solid var(--gold);border-radius:14px;padding:4px 12px;font-weight:900;display:inline-block}
+.chain{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chain span{background:#fff;border:3px solid var(--green2);border-radius:16px;padding:8px 12px;font-weight:900;font-size:18px}
+.chain b{font-size:24px;color:var(--green2)}
+.medal{display:block;margin:6px auto;width:190px;height:190px}
+.small{font-size:15px;color:#666}
+@media (max-width:640px){.hero h1{font-size:23px}.hero .jz{width:70px;height:86px;flex-basis:70px}.bubble{font-size:17px}.opt{font-size:17px}model-viewer{height:320px}}
+</style>
+</head>
+<body>
+<template id="jz">
+<svg class="jz" viewBox="0 0 88 110" aria-label="جُذيْر">
+ <path d="M44 10c14 0 24 12 24 28 0 20-10 36-24 44C30 74 20 58 20 38 20 22 30 10 44 10z" fill="#c8945a" stroke="#6b4423" stroke-width="3"/>
+ <path d="M30 80c-6 10-14 14-22 16M44 82c0 10-2 18-6 26M58 80c6 10 14 14 22 16" stroke="#6b4423" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M22 30 Q44 12 66 30 L64 24 Q44 2 24 24Z" fill="#2e8b57" stroke="#1f5f3a" stroke-width="2"/><rect x="24" y="24" width="40" height="5" rx="2" fill="#f2b705"/>
+ <circle cx="35" cy="40" r="6" fill="#fff"/><circle cx="53" cy="40" r="6" fill="#fff"/><circle cx="36" cy="41" r="3" fill="#222"/><circle cx="54" cy="41" r="3" fill="#222"/>
+ <path d="M36 54q8 7 16 0" stroke="#4a2a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M64 54l8 6" stroke="#6b4423" stroke-width="3"/><circle cx="76" cy="64" r="9" fill="#fff6a8" fill-opacity=".8" stroke="#b08a00" stroke-width="3"/>
+</svg>
+</template>
+
+<div class="wrap">
+ <div class="hero"><span class="jzslot"></span>
+  <div><h1>🧳 حقيبة الأدلة – دفتر الأدلة</h1><p>المسار المتوسط • نتوقّع، ثم نلاحظ بالواقع المعزز، ثم نفسّر. في النهاية تنال شارة <b>«محقق ميداني»</b>.</p></div>
+ </div>
+ <div class="steps"><div class="step" id="st1">١ 🔮 توقّع</div><div class="step" id="st2">٢ 👀 لاحِظ (واقع معزز)</div><div class="step" id="st3">٣ 💡 فسّر</div></div>
+ <div class="guidebar"><span class="jzslot"></span><div class="bubble" id="bubble"><button class="say" aria-label="استمع">🔊</button><span class="txt"></span></div></div>
+
+ <!-- 1 PREDICT -->
+ <section class="screen" id="predict">
+  <div id="predictList"></div>
+  <p class="center"><button class="btn" id="toObserve" disabled>سجّلتُ توقعاتي ← إلى الواقع المعزز</button></p>
+ </section>
+
+ <!-- 2 OBSERVE -->
+ <section class="screen" id="observe">
+  <div class="arbox">
+   <h2>👀 افتح حقيبة الأدلة في غرفتك</h2>
+   <ol>
+    <li>اضغط الزر، ثم اضغط «Launch» واسمح بالكاميرا.</li>
+    <li>وجّه الكاميرا إلى الأرض، ثم المس الشاشة لتظهر الحقيبة.</li>
+    <li>اقترب من كل عدسة ولاحظ: <b>قطرات الماء</b>، و<b>الفقاعات</b>، و<b>طول النبتتين</b>.</li>
+    <li>في النهاية اضغط زر «افتح دفتر الأدلة» داخل التجربة، أو عُد إلى هذه الصفحة.</li>
+   </ol>
+   <a class="btn" href="https://mywebar.com/p/Project_4_353kmru5i7" target="_blank" rel="noopener" id="arLink">🧳 افتح الواقع المعزز</a>
+  </div>
+  <details class="lens"><summary style="font-size:19px;font-weight:900;cursor:pointer">📱 الكاميرا لا تعمل؟ اعرض الحقيبة نفسها ثلاثية الأبعاد هنا (بديل احتياطي)</summary>
+   <p class="small">حرّك النموذج بإصبعك، وكبّره بإصبعين.</p>
+   <model-viewer id="mv" src="../assets/evidence-kit.glb" alt="حقيبة الأدلة ثلاثية الأبعاد" camera-controls autoplay touch-action="pan-y" camera-orbit="0deg 62deg 110%" shadow-intensity="1" loading="lazy" reveal="interaction"></model-viewer>
+  </details>
+  <p class="center"><button class="btn gold" id="toExplain">لاحظتُ العدسات الثلاث ← إلى التفسير</button></p>
+ </section>
+
+ <!-- 3 EXPLAIN -->
+ <section class="screen" id="explain">
+  <p class="center"><span class="pts" id="pts"></span></p>
+  <div id="explainList"></div>
+  <p class="center"><button class="btn" id="toDone" disabled>أنهيتُ التفسير ✔</button></p>
+ </section>
+
+ <!-- 4 DONE -->
+ <section class="screen center" id="done">
+  <svg class="medal" viewBox="0 0 220 220"><path d="M70 0h30l20 60h-30zM150 0h-30l-20 60h30z" fill="#8d5a2b"/><circle cx="110" cy="130" r="78" fill="#f2b705" stroke="#9b7400" stroke-width="6"/><circle cx="110" cy="130" r="60" fill="#fff8e6" stroke="#ffe680" stroke-width="4"/><text x="110" y="128" text-anchor="middle" font-size="54">🧳</text><text x="110" y="176" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="18" fill="#3b2406">محقق ميداني</text></svg>
+  <h1 style="color:var(--green);font-size:30px;margin:4px">نلتَ شارة «محقق ميداني» 🎉</h1>
+  <div class="lens"><h2 style="color:var(--green)">🔗 ما الذي اكتشفته؟</h2>
+   <div class="chain"><span>🌱 الجذور تمتص الماء</span><b>←</b><span>⏫ الساق تنقله</span><b>←</b><span>🍃 الأوراق تصنع الغذاء بالضوء والهواء والماء</span><b>←</b><span>📏 النبتة تنمو</span></div>
+   <p style="font-size:18px">إذا تضرّر جزء من هذه السلسلة توقّفت وظيفته، فضعف نمو النبتة. ستحتاج هذه الفكرة في <b>قضية مزرعة البديع</b>!</p>
+  </div>
+  <p><a class="btn gold" href="assessment.html">📝 ابدأ تقييم المسار</a> <a class="btn ghost" href="../index.html">🏠 الرئيسية</a></p>
+ </section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$$('.jzslot').forEach(s=>s.appendChild($('#jz').content.cloneNode(true)));
+let voice=null;function pv(){const v=speechSynthesis.getVoices();voice=v.find(x=>/^ar/i.test(x.lang))||null;}
+if('speechSynthesis' in window){pv();speechSynthesis.onvoiceschanged=pv;}
+function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,''));u.lang='ar-SA';if(voice)u.voice=voice;u.rate=.92;speechSynthesis.speak(u);}
+function say(html,mood){const b=$('#bubble');b.querySelector('.txt').innerHTML=html;b.classList.remove('ok','no');if(mood)b.classList.add(mood);}
+document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b)speak(b.parentElement.querySelector('.txt').textContent);});
+
+const KEY='gd_evidence_v1';
+let S=JSON.parse(localStorage.getItem(KEY)||'{}');S.pred=S.pred||{};S.exp=S.exp||{};S.pts=S.pts??3;
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+
+const LENSES=[
+ {id:'water',cls:'water',title:'💧 عدسة الماء',
+  pred:{q:'إذا انكسرت ساق النبتة، ماذا سيحدث للأوراق التي فوق الكسر؟',o:['ستبقى خضراء، لأن الأوراق تأخذ الماء من الهواء','ستذبل، لأن الماء القادم من الجذور لن يصل إليها','لن يتغير شيء في النبتة']},
+  obs:{q:'ماذا رأيت في النبتة السليمة؟',o:['قطرات الماء تصعد من الجذور عبر الساق إلى أعلى النبتة','قطرات الماء تنزل من الأوراق إلى التربة','لم يتحرك الماء أبدًا'],a:0,h:'تتبّع القطرات الزرقاء في النبتة السليمة: من أين تبدأ؟ من التربة والجذور… ثم إلى أين؟'},
+  exp:{q:'لماذا ذبلت أوراق الفلفل التي فوق الكسر؟',o:['لأن الساق تنقل الماء من الجذور إلى الأوراق، والكسر قطع طريق الماء','لأن الأوراق لا تحب الشمس','لأن الجذور مقطوعة'],a:0,h:'تذكّر أين توقفت القطرات في النبتة ذات الساق المكسورة. هل جذورها سليمة؟'},
+  link:1},
+ {id:'sun',cls:'sun',title:'☀️ عدسة الشمس',
+  pred:{q:'غطّينا أوراق نبتة فلا يصلها ضوء الشمس. ماذا سيحدث لصنع الغذاء فيها؟',o:['سيستمر كما هو','سيتوقف أو يضعف، لأن الأوراق تحتاج إلى الضوء لتصنع الغذاء','سيزيد']},
+  obs:{q:'ماذا رأيت يخرج من أوراق النبتة المضاءة؟',o:['فقاعات غاز الأكسجين','قطرات عصير','لا شيء يخرج منها'],a:0,h:'انظر إلى الفقاعات الصغيرة فوق النبتة التي في الضوء. ماذا كُتب عليها؟'},
+  exp:{q:'لماذا أصبحت أوراق النبتة المغطاة شاحبة؟',o:['لأنها لم تحصل على ضوء الشمس، فلم تصنع الغذاء الكافي','لأن الغطاء ثقيل','لأن جذورها تمتص الضوء'],a:0,h:'ما الأشياء التي تحتاجها الورقة لتصنع الغذاء؟ وأيّها حجبه الغطاء؟'},
+  link:1},
+ {id:'grow',cls:'grow',title:'📏 عدسة النمو',
+  pred:{q:'نبتتان عمرهما واحد. بماذا نحكم أيّهما نمت أفضل؟',o:['بطولها وعدد أوراقها ولونها','بحجم الأصيص','بلون التربة فقط']},
+  obs:{q:'أيّ النبتتين نمت أفضل؟',o:['نبتة ١: أطول، وأوراقها أكثر وأشد خضرة','نبتة ٢: أقصر وأوراقها قليلة','نمتا بالقدر نفسه'],a:0,h:'قارن طول النبتتين بالمسطرة في الوسط، ثم عُدّ الأوراق وقارن لونها.'},
+  exp:{q:'انظر إلى تربة نبتة ٢. ما الذي قد يفسّر ضعف نموها؟',o:['تربتها جافة، فلم تحصل جذورها على ماء كافٍ تنقله الساق إلى الأوراق','أصيصها صغير','لأنها في الجهة اليسرى'],a:0,h:'قارن لون التربة في الأصيصين: أيّهما رطبة داكنة؟ وأيّهما جافة فاتحة؟'},
+  link:0}
+];
+
+function setStep(n){['st1','st2','st3'].forEach((id,i)=>{const el=$('#'+id);el.classList.toggle('on',i===n);el.classList.toggle('done',i<n);});}
+function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);}
+
+/* ---- predict ---- */
+function renderPredict(){
+ $('#predictList').innerHTML=LENSES.map(L=>`<div class="lens ${L.cls}"><h2>${L.title}</h2><div class="q">🔮 ${L.pred.q}</div>${L.pred.o.map((o,i)=>`<button class="opt ${S.pred[L.id]===i?'pick':''}" data-l="${L.id}" data-i="${i}">${o}</button>`).join('')}</div>`).join('');
+ $('#toObserve').disabled=LENSES.some(L=>S.pred[L.id]===undefined);
+}
+$('#predictList').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;S.pred[b.dataset.l]=+b.dataset.i;save();renderPredict();});
+$('#toObserve').onclick=()=>{S.stage='observe';save();go();};
+$('#toExplain').onclick=()=>{S.stage='explain';save();go();};
+
+/* ---- explain ---- */
+function renderExplain(){
+ $('#pts').textContent=`🔍 نقاط العدسة: ${S.pts}`;
+ $('#explainList').innerHTML=LENSES.map(L=>{const st=S.exp[L.id]||{};
+  const part=(k,P)=>`<div class="q">${k==='obs'?'👀':'💡'} ${P.q}</div>${P.o.map((o,i)=>{let c='';if(st[k]===P.a&&i===P.a)c='right';else if((st[k+'W']||[]).includes(i))c='wrong';return `<button class="opt ${c}" data-l="${L.id}" data-k="${k}" data-i="${i}" ${st[k]===P.a?'disabled':''}>${o}</button>`;}).join('')}
+   ${st[k]!==P.a?`<button class="hint" data-l="${L.id}" data-k="${k}">💡 تلميح (يكلّف نقطة عدسة)</button>`:''}<div class="fb ${st[k+'H']?'on no':''}">${st[k+'H']?P.h:''}</div>`;
+  const doneBoth=st.obs===L.obs.a&&st.exp===L.exp.a;
+  const pr=S.pred[L.id];const prOk=pr===L.link;
+  return `<div class="lens ${L.cls}"><h2>${L.title}</h2>${part('obs',L.obs)}${st.obs===L.obs.a?part('exp',L.exp):''}
+   <div class="cmp ${doneBoth?'on':''}">📓 <b>توقّعك كان:</b> «${L.pred.o[pr]??'—'}». ${prOk?'وقد أكّدته الملاحظة. 👏':'لكن الملاحظة أظهرت شيئًا آخر. <b>المحقق الذكي يغيّر رأيه حين يرى الدليل.</b> 👏'}</div></div>`;}).join('');
+ $('#toDone').disabled=!LENSES.every(L=>(S.exp[L.id]||{}).exp===L.exp.a);
+}
+$('#explainList').addEventListener('click',e=>{
+ const h=e.target.closest('.hint');
+ if(h){const st=S.exp[h.dataset.l]=S.exp[h.dataset.l]||{};if(st[h.dataset.k+'H'])return;if(S.pts<=0){say('نفدت نقاط العدسة! فكّر جيدًا، أو اسأل معلمك.','no');return;}S.pts--;st[h.dataset.k+'H']=1;save();renderExplain();return;}
+ const b=e.target.closest('.opt');if(!b)return;const L=LENSES.find(x=>x.id===b.dataset.l),k=b.dataset.k,P=L[k],i=+b.dataset.i;const st=S.exp[L.id]=S.exp[L.id]||{};
+ if(i===P.a){st[k]=i;say(k==='obs'?'ملاحظة دقيقة! والآن فسّر ما رأيت.':'تفسير صحيح! 👏','ok');}
+ else{(st[k+'W']=st[k+'W']||[]).push(i);say('ليس هذا. عُد إلى ما رأيته في الواقع المعزز، أو استخدم تلميحًا.','no');}
+ save();renderExplain();
+ if(LENSES.every(L=>(S.exp[L.id]||{}).exp===L.exp.a))say('فسّرت العدسات الثلاث! اضغط «أنهيتُ التفسير» لتنال شارتك.','ok');
+});
+$('#toDone').onclick=()=>{S.stage='done';save();go();};
+
+function go(){
+ if(location.hash==='#explain'&&S.stage!=='done'){ if(LENSES.every(L=>S.pred[L.id]!==undefined)) S.stage='explain'; }
+ const st=S.stage||'predict';
+ if(st==='predict'){setStep(0);show('predict');renderPredict();say('أهلًا أيها المحقق الميداني! قبل أن تفتح حقيبة الأدلة، <b>توقّع</b>: ماذا سيحدث في كل عدسة؟ لا توجد إجابة خاطئة في التوقع.');}
+ else if(st==='observe'){setStep(1);show('observe');say('ممتاز، سجّلتُ توقعاتك 📓. الآن افتح الحقيبة في الواقع المعزز، و<b>لاحِظ</b> بدقة كل عدسة.');}
+ else if(st==='explain'){setStep(2);show('explain');renderExplain();say('عدتَ من الميدان! أجب عمّا <b>لاحظته</b>، ثم <b>فسّره</b>. التلميح متاح، لكنه يكلّف نقطة عدسة.');}
+ else {setStep(3);show('done');say('أحسنت! ربطتَ بين وظائف الجذور والساق والأوراق ونمو النبتة. الخطوة التالية: تقييم المسار.','ok');}
+}
+go();
+</script>
+</body>
+</html>

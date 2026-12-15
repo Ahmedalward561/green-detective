@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>قضية مزرعة البديع – مختبر المحقق الأخضر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--green:#1f5f3a;--green2:#2e8b57;--leaf:#7cc576;--soil:#7a4b12;--gold:#f2b705;--cream:#fff8e6;--ink:#1d2b22;--red:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:'Tajawal',Tahoma,sans-serif;color:var(--ink);background:var(--cream)}
+button{font-family:inherit;cursor:pointer}
+.screen{position:fixed;inset:0;display:none;overflow:auto;z-index:20;padding:18px;background:var(--cream)}
+.screen.on{display:block}
+.wrap{max-width:760px;margin:0 auto}
+.card{background:#fff;border-radius:22px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:18px;margin:14px 0;border:3px solid #e8dcc0}
+h1{color:var(--green);font-size:30px;margin:6px 0}
+h2{color:var(--green);font-size:24px;margin:6px 0}
+p,li{font-size:19px;line-height:1.7}
+.btn{background:var(--green);color:#fff;border:0;border-radius:16px;padding:14px 22px;font-size:20px;font-weight:700;margin:6px 4px;box-shadow:0 4px 0 #123b24}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #123b24}
+.btn.gold{background:var(--gold);color:#3b2406;box-shadow:0 4px 0 #9b7400}
+.btn.ghost{background:#fff;color:var(--green);border:2px solid var(--green);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.guide{display:flex;gap:12px;align-items:flex-start}
+.guide svg{flex:0 0 88px;width:88px;height:110px}
+.bubble{background:#fffbe9;border:3px solid var(--gold);border-radius:18px;padding:10px 14px;font-size:19px;line-height:1.6;position:relative;flex:1}
+.say{background:none;border:0;font-size:22px;vertical-align:middle}
+/* AR HUD */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none}
+#hud.on{display:block}
+#hud .top{pointer-events:auto;position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:linear-gradient(#000a,#0000)}
+#hud .chip{background:#fffffff0;border-radius:14px;padding:6px 12px;font-weight:700;font-size:16px}
+#scanHint{position:absolute;top:30%;left:50%;transform:translateX(-50%);background:#000b;color:#fff;padding:12px 18px;border-radius:16px;font-size:18px;text-align:center;width:min(90%,420px)}
+#tools{pointer-events:auto;position:absolute;bottom:0;left:0;right:0;padding:8px;background:linear-gradient(#0000,#000b);display:none}
+#tools.on{display:block}
+#caseTitle{color:#fff;font-weight:900;font-size:20px;text-align:center;text-shadow:0 2px 4px #000;margin-bottom:6px}
+.toolrow{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.tool{background:#fff;border:3px solid var(--green);border-radius:14px;padding:8px 10px;font-size:16px;font-weight:700;min-width:92px}
+.tool.done{background:#dff3df;border-color:var(--green2)}
+.tool .ic{font-size:24px;display:block}
+#finding{pointer-events:auto;position:absolute;top:100px;left:50%;transform:translateX(-50%);width:min(94%,520px);display:none}
+#finding.on{display:block}
+#finding .bubble{box-shadow:0 6px 18px #0006}
+/* notebook */
+.evlist{list-style:none;padding:0;margin:0}
+.evlist li{background:#f7f3e6;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:18px}
+.evlist li b{color:var(--soil)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:2px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:8px 14px;font-weight:700;font-size:18px}
+.tab.on{background:var(--green);color:#fff}
+.tab.solved::after{content:' ✔'}
+label.q{display:block;font-weight:700;font-size:19px;margin:14px 0 6px;color:var(--green)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:8px;align-items:center;background:#f7f3e6;border:2px solid transparent;border-radius:12px;padding:8px 12px;font-size:18px;cursor:pointer}
+.opt input{width:20px;height:20px}
+.opt.right{border-color:var(--green2);background:#e5f6e5}
+.opt.wrong{border-color:var(--red);background:#fdeceb}
+.fb{margin:6px 0 0;font-size:17px;padding:8px 12px;border-radius:12px;display:none}
+.fb.on{display:block}
+.fb.ok{background:#e5f6e5;color:#14502c}
+.fb.no{background:#fff3d6;color:#6b4300}
+textarea{width:100%;min-height:70px;font-family:inherit;font-size:18px;border-radius:12px;border:2px solid #ccc;padding:8px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{border:1px solid #d8ccb0;padding:7px;text-align:center}
+th{background:var(--green);color:#fff}
+.badge{display:inline-block;background:var(--gold);color:#3b2406;border-radius:999px;padding:4px 12px;font-weight:900}
+.timer{font-variant-numeric:tabular-nums}
+.small{font-size:15px;color:#555}
+#fallbackHelp{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#fffffff0;border-radius:12px;padding:6px 12px;font-size:15px;display:none;pointer-events:auto}
+@media print{.noprint{display:none!important}.screen{position:static;display:none}#report.on{display:block}body{background:#fff}}
+a-scene{position:fixed!important;inset:0}
+</style>
+</head>
+<body>
+
+<!-- ============ Character SVG (reused) ============ -->
+<template id="jothayr">
+<svg viewBox="0 0 88 110" aria-label="جُذيْر">
+  <path d="M44 8c14 0 24 12 24 28 0 20-10 36-24 44C30 72 20 56 20 36 20 20 30 8 44 8z" fill="#b9864b" stroke="#6b4423" stroke-width="3"/>
+  <path d="M30 78c-6 10-14 14-22 16M44 80c0 10-2 18-6 26M58 78c6 10 14 14 22 16M38 82c-6 8-14 10-20 10M52 82c4 8 10 12 18 14" stroke="#6b4423" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M40 8c-4-6-2-8 4-8 6 2 6 6 2 9" fill="#5fae4f" stroke="#2f6b2a" stroke-width="2"/>
+  <circle cx="35" cy="36" r="6" fill="#fff"/><circle cx="53" cy="36" r="6" fill="#fff"/>
+  <circle cx="36" cy="37" r="3" fill="#222"/><circle cx="54" cy="37" r="3" fill="#222"/>
+  <path d="M36 52q8 7 16 0" stroke="#4a2a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="72" cy="58" r="9" fill="#fff6a8" stroke="#b08a00" stroke-width="3"/>
+  <path d="M64 50l-8-6" stroke="#6b4423" stroke-width="3"/>
+</svg>
+</template>
+
+<!-- ============ 1. Intro ============ -->
+<section id="intro" class="screen on">
+ <div class="wrap">
+  <h1>🔎 قضية مزرعة البديع</h1>
+  <div class="card guide"><span class="g"></span>
+   <div class="bubble">أهلًا يا محقق! أنا <b>جُذيْر</b>، أعيش تحت التربة. في مزرعة البديع ضعف نمو ثلاث نباتات، ولا أحد يعرف السبب.
+   مهمتك: افحص الأدلة في كل نبتة، واكتشف <b>أيّ جزء تضرر</b>، و<b>أيّ وظيفة توقفت</b>، و<b>لماذا ضعف النمو</b>.
+   <button class="say" data-say="intro" aria-label="استمع">🔊</button></div>
+  </div>
+  <div class="card">
+   <h2>🎯 هدف القضية</h2>
+   <p>أن تحلل أسباب ضعف نمو النبات في ضوء وظائف أجزائه، بدقة لا تقل عن 80% خلال 20 دقيقة.</p>
+   <h2>🧰 خطوات التحقيق</h2>
+   <ol>
+    <li>جهّز <b>بطاقات القضايا</b> (مطبوعة أو على شاشة المعلم).</li>
+    <li>وجّه الكاميرا إلى بطاقة، فيظهر مسرح القضية فوقها.</li>
+    <li>استخدم <b>أدوات المحقق</b> لفحص التربة والجذور والساق والأوراق.</li>
+    <li>افتح <b>لوحة التحقيق</b>: اختر الدليل الحاسم، ثم الجزء، ثم الوظيفة، ثم السبب.</li>
+    <li>احفظ <b>تقرير المحقق</b> بعد حل القضايا الثلاث.</li>
+   </ol>
+   <p class="small">⚠️ انتبه: بعض الأدلة تظهر في أكثر من قضية! ابحث عن الدليل الذي يميّز كل قضية.</p>
+  </div>
+  <div class="card" style="text-align:center">
+   <button class="btn" id="startAR">📷 ابدأ بالكاميرا (الواقع المعزز)</button>
+   <button class="btn ghost" id="startNoCam">🖥️ بدون كاميرا</button>
+   <p class="small">تحتاج الكاميرا إلى إذنك. لا تُحفظ أي صورة ولا تُرسل أي بيانات.<br>
+   <a href="cards.html" target="_blank">🖨️ بطاقات القضايا للطباعة أو العرض</a></p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ AR HUD ============ -->
+<div id="hud" class="noprint">
+ <div class="top">
+  <span class="chip">⏱️ <span class="timer" id="timer">00:00</span></span>
+  <span class="chip" id="solvedChip">القضايا المحلولة: 0 / 3</span>
+  <button class="btn gold" id="openBoard" style="pointer-events:auto;padding:8px 14px;font-size:17px">📋 لوحة التحقيق</button>
+ </div>
+ <div id="scanHint">📷 وجّه الكاميرا إلى إحدى بطاقات القضايا (أ، ب، ج)</div>
+ <div id="fallbackHelp">اسحب لتدوير النبتة • اختر القضية:
+  <button class="tab" data-pick="0">أ</button><button class="tab" data-pick="1">ب</button><button class="tab" data-pick="2">ج</button>
+ </div>
+ <div id="finding"><div class="bubble"><b id="findTitle"></b><br><span id="findText"></span> <button class="say" id="findSay">🔊</button></div></div>
+ <div id="tools">
+  <div id="caseTitle"></div>
+  <div class="toolrow" id="toolrow"></div>
+ </div>
+</div>
+
+<!-- ============ Board ============ -->
+<section id="board" class="screen">
+ <div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <h1>📋 لوحة التحقيق</h1>
+   <button class="btn ghost noprint" id="backToScene">↩ عودة إلى المسرح</button>
+  </div>
+  <div class="tabs" id="caseTabs"></div>
+  <div id="boardBody"></div>
+ </div>
+</section>
+
+<!-- ============ Report ============ -->
+<section id="report" class="screen">
+ <div class="wrap">
+  <h1>🏅 تقرير المحقق الأخضر</h1>
+  <div class="card guide"><span class="g"></span><div class="bubble" id="reportMsg"></div></div>
+  <div class="card"><h2>نتائج التحليل</h2><div id="reportTable"></div>
+   <p>الدقة من المحاولة الأولى: <span class="badge" id="acc"></span> • الزمن: <span class="badge" id="tTotal"></span></p>
+  </div>
+  <div class="card" style="border-color:var(--gold)">
+   <h2>🌱 المهمة القادمة (مستوى الإبداع)</h2>
+   <p>استخدم النتائج التي توصلت إليها: صمّم <b>نظام عناية لمزرعة البديع</b> يمنع كل سبب اكتشفته. ماذا سيفعل نظامك لحماية الجذور؟ والساق؟ والأوراق؟</p>
+  </div>
+  <div class="card noprint" style="text-align:center">
+   <button class="btn" onclick="window.print()">💾 احفظ التقرير (PDF)</button>
+   <a class="btn gold" href="../final/index.html" style="text-decoration:none;display:inline-block">➡️ إلى التقييم النهائي</a>
+   <button class="btn ghost" id="toBonus">🕵️ ملف سري إضافي</button>
+  </div>
+ </div>
+</section>
+
+<script>
+/* ===================== DATA ===================== */
+const TOOLS=[
+ {k:'soil',ic:'💧',name:'مقياس الرطوبة',part:null},
+ {k:'roots',ic:'⛏️',name:'المجرفة: الجذور',part:'roots'},
+ {k:'stem',ic:'🔍',name:'العدسة: الساق',part:'stem'},
+ {k:'leaves',ic:'🍃',name:'فحص الأوراق',part:'leaves'},
+ {k:'light',ic:'☀️',name:'مقياس الضوء',part:null},
+ {k:'days',ic:'📅',name:'سجل الأسبوع',part:null}
+];
+const PARTS={roots:'الجذور',stem:'الساق',leaves:'الأوراق'};
+const FUNCS={absorb:'امتصاص الماء والأملاح من التربة',anchor:'تثبيت النبات في التربة',transport:'نقل الماء والغذاء بين الأجزاء',food:'صنع الغذاء باستخدام الهواء وضوء الشمس'};
+const CASES=[
+ {id:'a',letter:'أ',name:'قضية الطماطم الذابلة',plant:'tomato',
+  ev:{soil:'التربة رطبة، وفيها ماء كافٍ.',roots:'الجذور قليلة جدًا، وكثير منها مقطوع عند الأطراف.',stem:'الساق سليمة، لا كسر ولا جرح.',leaves:'كل الأوراق ذابلة ومتدلية، ولا آثار أكل عليها.',light:'تصل الشمس إلى النبتة نحو 6 ساعات يوميًا.',days:'لم يزد طولها خلال الأسبوع، وزاد ذبولها.'},
+  key:{ev:'roots',part:'roots',func:'absorb',cause:0},
+  causes:['تضررت الجذور فلم تمتص الماء من التربة الرطبة، فلم يصل الماء إلى الأوراق فذبلت وضعف النمو.','التربة جافة، فلا يوجد ماء تمتصه الجذور.','لا يصل ضوء الشمس إلى الأوراق فلا تصنع الغذاء.','الساق مكسورة فلا ينتقل الماء إلى الأوراق.'],
+  hints:{ev:'الذبول يظهر في قضية أخرى أيضًا، والتربة رطبة في كل القضايا. ما الدليل الذي لا يوجد إلا هنا؟',part:'أين وجدت الضرر بعينيك عندما فحصت النبتة؟',func:'ما العمل الذي تقوم به الجذور ويحتاجه النبات ليصل الماء إلى أوراقه؟',cause:'التربة رطبة، إذن الماء موجود… فلماذا لم يصل إلى الأوراق؟'}},
+ {id:'b',letter:'ب',name:'قضية الفلفل نصف الذابل',plant:'pepper',
+  ev:{soil:'التربة رطبة، وفيها ماء كافٍ.',roots:'الجذور كثيرة، بيضاء وسليمة.',stem:'يوجد كسر في منتصف الساق.',leaves:'الأوراق فوق الكسر ذابلة، والأوراق تحت الكسر خضراء نضرة.',light:'تصل الشمس إلى النبتة نحو 6 ساعات يوميًا.',days:'الجزء السفلي نما قليلًا، أما الجزء العلوي فلم ينمُ.'},
+  key:{ev:'leaves',part:'stem',func:'transport',cause:1},alsoEv:['stem'],
+  causes:['الجذور مقطوعة فلم تمتص الماء.','انكسرت الساق فلم ينتقل الماء إلى الأوراق التي فوق الكسر فذبلت، وضعف نمو الجزء العلوي.','الأوراق قليلة فلا يكفي الغذاء.','النبتة لم تحصل على ماء كافٍ من التربة.'],
+  hints:{ev:'لماذا ذبلت بعض الأوراق فقط وبقيت أخرى نضرة؟ أين تقع الأوراق الذابلة؟',part:'الأوراق الذابلة كلها فوق نقطة واحدة… ما الجزء الموجود عند تلك النقطة؟',func:'ما الجزء الذي يحمل الماء من الأسفل إلى الأعلى؟',cause:'الجذور سليمة والتربة رطبة، فالماء دخل النبتة… أين توقف في الطريق؟'}},
+ {id:'c',letter:'ج',name:'قضية الريحان القزم',plant:'basil',
+  ev:{soil:'التربة رطبة، وفيها ماء كافٍ.',roots:'الجذور كثيرة وسليمة.',stem:'الساق سليمة وقوية.',leaves:'بقيت 3 أوراق فقط، وعليها آثار أكل يرقات، والنبتة ليست ذابلة.',light:'تصل الشمس إلى النبتة نحو 6 ساعات يوميًا.',days:'لم يزد طولها، ولم تظهر أوراق جديدة طوال الأسبوع.'},
+  key:{ev:'leaves',part:'leaves',func:'food',cause:2},
+  causes:['الجذور لا تمتص الماء.','الساق لا تنقل الماء.','أكلت اليرقات معظم الأوراق، فقلّ الغذاء الذي تصنعه النبتة، فتوقف نموها رغم أنها ليست ذابلة.','لا يصل ضوء الشمس إلى النبتة.'],
+  hints:{ev:'هذه النبتة ليست ذابلة! فالماء يصل… ما الذي تغيّر فيها؟',part:'أي جزء نقص عدده كثيرًا؟',func:'ماذا تصنع الأوراق للنبات باستخدام الهواء وضوء الشمس؟',cause:'الشمس كافية والماء يصل، لكن «المصانع» قليلة… ماذا يحدث للغذاء؟'}}
+];
+const BONUS={id:'d',letter:'د',name:'ملف سري: النعناع الغريق',plant:'mint',
+  ev:{soil:'التربة مشبعة جدًا بالماء، والماء متجمع على سطحها منذ أيام.',roots:'الجذور داكنة اللون وطرية.',stem:'الساق سليمة.',leaves:'الأوراق ذابلة ومصفرة.',light:'تصل الشمس إلى النبتة نحو 6 ساعات يوميًا.',days:'لم تنمُ، وزاد الذبول رغم الري كل يوم.'},
+  key:{ev:'soil',part:'roots',func:'absorb',cause:3},
+  causes:['التربة جافة، والنبتة تحتاج إلى ماء أكثر.','الساق مكسورة.','الأوراق قليلة.','الري الزائد ملأ فراغات الهواء في التربة، فتضررت الجذور ولم تعد تمتص الماء، فذبلت النبتة رغم كثرة الماء.'],
+  hints:{ev:'الذبول هنا خادع! انظر إلى التربة… هل المشكلة قلة الماء؟',part:'أي جزء يعيش داخل التربة المشبعة؟',func:'الجذور المتضررة لا تستطيع…؟',cause:'الجذور تحتاج إلى الماء والهواء معًا.'}};
+const SAY={intro:'أهلًا يا محقق! أنا جذير، أعيش تحت التربة. في مزرعة البديع ضعف نمو ثلاث نباتات. مهمتك أن تفحص الأدلة، وتكتشف أي جزء تضرر، وأي وظيفة توقفت، ولماذا ضعف النمو.'};
+
+/* ===================== STATE ===================== */
+let active=[...CASES];            // cases in play (bonus appended later)
+let cur=null;                     // current case index in active
+const seen={};                    // seen[caseId] = Set(toolKeys)
+const ans={};                     // ans[caseId] = {ev,part,func,cause, first:{...}, solved}
+let t0=null,tick=null,mode=null,bonusOn=false;
+active.forEach(c=>{seen[c.id]=new Set();});
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  $('#hud').classList.toggle('on',id===null);}
+document.querySelectorAll('.g').forEach(g=>g.replaceWith($('#jothayr').content.cloneNode(true)));
+let arVoice=null;
+function loadVoices(){const v=speechSynthesis.getVoices();arVoice=v.find(x=>/^ar/i.test(x.lang))||null;}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(arVoice)u.voice=arVoice;u.rate=.9;speechSynthesis.speak(u);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(SAY[b.dataset.say]);});
+function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function startTimer(){if(t0)return;t0=Date.now();tick=setInterval(()=>{$('#timer').textContent=fmt(Date.now()-t0);},1000);}
+function solvedCount(){return CASES.filter(c=>ans[c.id]&&ans[c.id].solved).length;}
+function updateChip(){$('#solvedChip').textContent='القضايا المحلولة: '+solvedCount()+' / 3';}
+
+/* ===================== TOOLS HUD ===================== */
+function setCase(i){
+  cur=i;const c=active[i];$('#finding').classList.remove('on');
+  $('#caseTitle').textContent='قضية '+c.letter+': '+c.name.replace(/^قضية |^ملف سري: /,'');
+  $('#tools').classList.add('on');$('#scanHint').style.display='none';
+  renderTools();highlightModel();
+}
+function renderTools(){
+  const c=active[cur];const row=$('#toolrow');row.innerHTML='';
+  TOOLS.forEach(t=>{const b=document.createElement('button');b.className='tool'+(seen[c.id].has(t.k)?' done':'');
+    b.innerHTML='<span class="ic">'+t.ic+'</span>'+t.name;b.onclick=()=>useTool(t.k);row.appendChild(b);});
+}
+function useTool(k){
+  const c=active[cur];seen[c.id].add(k);const t=TOOLS.find(x=>x.k===k);
+  $('#findTitle').textContent=t.ic+' '+t.name;$('#findText').textContent=c.ev[k];
+  $('#findSay').onclick=()=>speak(c.ev[k]);$('#finding').classList.add('on');
+  clearTimeout(useTool._t);useTool._t=setTimeout(()=>$('#finding').classList.remove('on'),7000);
+  renderTools();applyTool(c,k);
+}
+function lostCase(){ if(mode==='ar'){$('#tools').classList.remove('on');$('#finding').classList.remove('on');$('#scanHint').style.display='block';} }
+
+/* ===================== 3D MODELS (A-Frame primitives) ===================== */
+// Model coordinates: y = up, ground at y=0. Wrapped so that in AR it stands on the card.
+function plantHTML(c){
+  const p={tomato:{h:.9,leaf:'#3f9b3a'},pepper:{h:.85,leaf:'#4caf50'},basil:{h:.45,leaf:'#5cbf4a'},mint:{h:.6,leaf:'#9bbf3a'}}[c.plant];
+  let s='';
+  // pot + soil
+  s+=`<a-cylinder class="clickable pot" data-part="roots" position="0 0.17 0" radius="0.32" height="0.34" color="#b5651d" material="transparent:true;opacity:1"></a-cylinder>`;
+  s+=`<a-cylinder class="clickable soil" data-part="soil" position="0 0.345 0" radius="0.3" height="0.02" color="${c.plant==='mint'?'#3b2a1a':'#5a3a1e'}"></a-cylinder>`;
+  if(c.plant==='mint') s+=`<a-cylinder class="puddle" position="0 0.36 0" radius="0.27" height="0.01" color="#6fb6e8" material="opacity:.8;transparent:true"></a-cylinder>`;
+  s+=`<a-entity class="plant">`;   // roots+stem+leaves move together when "pulled" by the shovel
+  // roots (inside pot)
+  const nRoots=c.plant==='tomato'?3:7;const rc=c.plant==='mint'?'#4a3320':'#efe6cf';
+  for(let i=0;i<nRoots;i++){const a=i*360/nRoots, len=c.plant==='tomato'?.08:.2;
+    s+=`<a-entity rotation="0 ${a} 0"><a-cylinder class="root clickable" data-part="roots" position="0.06 ${.33-len/2} 0" rotation="0 0 ${20+i%3*8}" radius="0.012" height="${len}" color="${rc}"></a-cylinder>`;
+    if(c.plant==='tomato') s+=`<a-sphere class="cut" position="0.08 ${.33-len} 0" radius="0.02" color="#c0392b" visible="false"></a-sphere>`;
+    s+=`</a-entity>`;}
+  // stem
+  const sh=p.h;
+  if(c.plant==='pepper'){
+    s+=`<a-cylinder class="clickable stem" data-part="stem" position="0 ${.35+sh*.25} 0" radius="0.025" height="${sh*.5}" color="#3d7a2b"></a-cylinder>`;
+    s+=`<a-torus class="crack" position="0 ${.35+sh*.5} 0" rotation="90 0 0" radius="0.03" radius-tubular="0.008" color="#5b3410"></a-torus>`;
+    s+=`<a-entity position="0 ${.35+sh*.5} 0" rotation="0 0 18"><a-cylinder class="clickable stem" data-part="stem" position="0 ${sh*.25} 0" radius="0.022" height="${sh*.5}" color="#4d7a2b"></a-cylinder>${leaves(c,sh*.5,'upper')}</a-entity>`;
+    s+=`<a-entity position="0 .35 0">${leaves(c,sh*.5,'lower')}</a-entity>`;
+  }else{
+    s+=`<a-cylinder class="clickable stem" data-part="stem" position="0 ${.35+sh/2} 0" radius="0.025" height="${sh}" color="#3d7a2b"></a-cylinder>`;
+    s+=`<a-entity position="0 .35 0">${leaves(c,sh,'all')}</a-entity>`;
+  }
+  s+=`</a-entity>`;
+  // expected-height ghost (shown by 'days' tool)
+  s+=`<a-cylinder class="ghost" position="0 ${.35+ (c.plant==='basil'?.9:1.05)/2} 0" radius="0.2" height="${c.plant==='basil'?.9:1.05}" color="#9fe29a" material="transparent:true;opacity:.18" visible="false"></a-cylinder>`;
+  // sun (light tool)
+  s+=`<a-sphere class="sun" position="-0.6 1.4 0.2" radius="0.12" color="#ffd23f" material="emissive:#ffb300;emissiveIntensity:.8" visible="false"></a-sphere>`;
+  // highlight ring
+  s+=`<a-ring class="hl" rotation="-90 0 0" position="0 .01 0" radius-inner="0.36" radius-outer="0.42" color="#f2b705" visible="false"></a-ring>`;
+  return s;
+}
+function leaves(c,h,which){
+  let s='';const wilt=(c.plant==='tomato'||c.plant==='mint'||(c.plant==='pepper'&&which==='upper'));
+  const col=c.plant==='mint'?'#c9c23a':(wilt?'#8fa03a':'#2f9b3a');
+  const n=c.plant==='basil'?3:(c.plant==='pepper'?4:8);
+  for(let i=0;i<n;i++){const y=h*(.3+.65*i/Math.max(1,n-1)), a=i*137%360;
+    const tilt=wilt?-70:30;
+    // outer: height + turn around stem; inner: tilt around the stem joint (so wilted leaves hang down)
+    s+=`<a-entity position="0 ${y} 0" rotation="0 ${a} 0"><a-entity rotation="0 0 ${tilt}"><a-sphere class="clickable leaf" data-part="leaves" position="0.13 0 0" scale="0.13 0.025 0.07" color="${col}"></a-sphere>`;
+    if(c.plant==='basil') s+=`<a-sphere class="bite" position="0.18 0.02 0.02" radius="0.02" color="#2b1d0e" visible="false"></a-sphere>`;
+    s+=`</a-entity></a-entity>`;}
+  return s;
+}
+function modelRoot(){return document.querySelector('#model-'+(mode==='ar'?active[cur].id:'fb'));}
+function applyTool(c,k){
+  const r=modelRoot();if(!r)return;
+  const q=s=>r.querySelectorAll(s);
+  if(k==='roots'){ // gently pull the plant out of the soil (like the Grade 1 activity) to reveal the roots
+    q('.plant').forEach(e=>{let t=0;const step=()=>{t=Math.min(1,t+.05);e.object3D.position.y=0.38*(1-Math.pow(1-t,2));if(t<1)requestAnimationFrame(step);};step();});
+    q('.pot').forEach(e=>e.setAttribute('material','opacity',.35));q('.cut').forEach(e=>e.setAttribute('visible',true));}
+  if(k==='stem'){q('.stem').forEach(e=>{e.setAttribute('animation','property:scale;from:1 1 1;to:1.6 1 1.6;dir:alternate;loop:4;dur:350');});}
+  if(k==='leaves'){q('.bite').forEach(e=>e.setAttribute('visible',true));q('.leaf').forEach(e=>e.setAttribute('animation','property:scale;from:0.13 0.025 0.07;to:0.16 0.03 0.09;dir:alternate;loop:4;dur:300'));}
+  if(k==='light'){q('.sun').forEach(e=>e.setAttribute('visible',true));}
+  if(k==='days'){q('.ghost').forEach(e=>e.setAttribute('visible',true));}
+  if(k==='soil'){q('.soil').forEach(e=>e.setAttribute('animation','property:position;from:0 0.345 0;to:0 0.37 0;dir:alternate;loop:4;dur:300'));}
+}
+function highlightModel(){const r=modelRoot();if(r)r.querySelectorAll('.hl').forEach(e=>e.setAttribute('visible',true));}
+
+/* ===================== SCENES ===================== */
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('تعذر تحميل '+src));document.head.appendChild(s);});}
+async function boot(m){
+  mode=m;startTimer();
+  try{
+    await loadScript('https://aframe.io/releases/1.5.0/aframe.min.js');
+    if(m==='ar') await loadScript('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js');
+  }catch(e){alert(e.message+'\nتحقق من الاتصال بالإنترنت.');location.reload();return;}
+  registerDrag();
+  const holder=document.createElement('div');
+  if(m==='ar'){
+    holder.innerHTML=`<a-scene mindar-image="imageTargetSrc: ../assets/targets.mind; maxTrack: 1; uiScanning: no; uiLoading: yes; filterMinCF:0.0001; filterBeta:0.001" color-space="sRGB" renderer="colorManagement:true" vr-mode-ui="enabled:false" device-orientation-permission-ui="enabled:false">
+      <a-camera position="0 0 0" look-controls="enabled:false" cursor="rayOrigin: mouse" raycaster="objects: .clickable"></a-camera>
+      <a-light type="ambient" intensity="0.8"></a-light><a-light type="directional" position="1 2 2" intensity="0.8"></a-light>
+      ${CASES.map((c,i)=>`<a-entity mindar-image-target="targetIndex: ${i}" data-idx="${i}"><a-entity id="model-${c.id}" rotation="90 0 0" scale="0.9 0.9 0.9">${plantHTML(c)}</a-entity></a-entity>`).join('')}
+    </a-scene>`;
+  }else{
+    holder.innerHTML=`<a-scene vr-mode-ui="enabled:false" background="color:#dff0ff" renderer="colorManagement:true">
+      <a-entity camera position="0 0.85 1.6" look-controls="enabled:false" cursor="rayOrigin: mouse" raycaster="objects: .clickable"></a-entity>
+      <a-light type="ambient" intensity="0.8"></a-light><a-light type="directional" position="1 2 2" intensity="0.8"></a-light>
+      <a-circle rotation="-90 0 0" radius="3" color="#c9b38a"></a-circle>
+      <a-entity id="turn" drag-rotate><a-entity id="model-fb"></a-entity></a-entity>
+    </a-scene>`;
+  }
+  document.body.appendChild(holder);
+  show(null);
+  const scene=holder.querySelector('a-scene');
+  if(m==='ar'){
+    scene.addEventListener('arError',()=>{const h=$('#scanHint');h.style.pointerEvents='auto';
+      h.innerHTML='😕 لم تعمل الكاميرا. امنح المتصفح إذن الكاميرا ثم أعد المحاولة، أو تابع التحقيق بدونها.<br><button class="btn gold" onclick="location.href=location.pathname+\'?mode=fb\'">🖥️ تابع بدون كاميرا</button> <button class="btn ghost" onclick="location.reload()">🔄 أعد المحاولة</button>';});
+    holder.querySelectorAll('[mindar-image-target]').forEach(t=>{
+      t.addEventListener('targetFound',()=>{const i=+t.dataset.idx;const id=CASES[i].id;
+        // after the 3 cases are solved, any card opens the bonus file
+        if(bonusOn&&i===2){ /* bonus is shown in no-camera mode only */ }
+        setCase(active.findIndex(c=>c.id===id));});
+      t.addEventListener('targetLost',lostCase);
+    });
+  }else{
+    $('#scanHint').style.display='none';$('#fallbackHelp').style.display='block';
+    scene.addEventListener('loaded',()=>pickFallback(0));
+  }
+  scene.addEventListener('click',e=>{const p=e.target&&e.target.dataset&&e.target.dataset.part;if(p&&cur!==null){useTool(p==='soil'?'soil':p);}});
+}
+function pickFallback(i){
+  const r=document.querySelector('#model-fb');if(!r)return;r.innerHTML=plantHTML(active[i]);
+  document.querySelectorAll('#fallbackHelp [data-pick]').forEach(b=>b.classList.toggle('on',+b.dataset.pick===i));
+  setCase(i);
+  // re-apply tools already used for this case so the model shows the same evidence
+  setTimeout(()=>seen[active[i].id].forEach(k=>applyTool(active[i],k)),50);
+}
+document.querySelectorAll('#fallbackHelp [data-pick]').forEach(b=>b.onclick=()=>pickFallback(+b.dataset.pick));
+function registerDrag(){
+  if(AFRAME.components['drag-rotate'])return;
+  AFRAME.registerComponent('drag-rotate',{init(){let down=false,x=0;const el=this.el;
+    const dn=e=>{down=true;x=(e.touches?e.touches[0]:e).clientX;};
+    const mv=e=>{if(!down)return;const nx=(e.touches?e.touches[0]:e).clientX;const r=el.getAttribute('rotation');el.setAttribute('rotation',{x:0,y:r.y+(nx-x)*.5,z:0});x=nx;};
+    const up=()=>down=false;
+    window.addEventListener('mousedown',dn);window.addEventListener('mousemove',mv);window.addEventListener('mouseup',up);
+    window.addEventListener('touchstart',dn);window.addEventListener('touchmove',mv);window.addEventListener('touchend',up);}});
+}
+$('#startAR').onclick=()=>{if(!window.isSecureContext){alert('الكاميرا تعمل فقط عبر رابط آمن (https).');return;}boot('ar');};
+$('#startNoCam').onclick=()=>boot('fb');
+
+/* ===================== BOARD ===================== */
+let boardCase=0;
+$('#openBoard').onclick=()=>{boardCase=cur??0;renderBoard();show('board');};
+$('#backToScene').onclick=()=>show(null);
+function renderBoard(){
+  const tabs=$('#caseTabs');tabs.innerHTML='';
+  active.forEach((c,i)=>{const b=document.createElement('button');b.className='tab'+(i===boardCase?' on':'')+(ans[c.id]&&ans[c.id].solved?' solved':'');b.textContent='قضية '+c.letter;b.onclick=()=>{boardCase=i;renderBoard();};tabs.appendChild(b);});
+  const c=active[boardCase];const body=$('#boardBody');const sn=seen[c.id];
+  const need=['roots','stem','leaves','soil'];const missing=need.filter(k=>!sn.has(k));
+  let h=`<div class="card"><h2>📁 ${c.name}</h2><p class="small">الأدلة التي جمعتها:</p><ul class="evlist">`;
+  if(!sn.size)h+='<li>لم تجمع أدلة بعد. عد إلى المسرح واستخدم أدوات المحقق.</li>';
+  TOOLS.forEach(t=>{if(sn.has(t.k))h+=`<li><b>${t.ic} ${t.name}:</b> ${c.ev[t.k]}</li>`;});
+  h+='</ul></div>';
+  if(missing.length){
+    h+=`<div class="card guide"><span class="g"></span><div class="bubble">محقق ذكي لا يحكم قبل أن يفحص كل شيء! افحص أولًا: <b>${missing.map(k=>TOOLS.find(t=>t.k===k).name).join('، ')}</b>.</div></div>`;
+    body.innerHTML=h;body.querySelectorAll('.g').forEach(g=>g.replaceWith($('#jothayr').content.cloneNode(true)));return;
+  }
+  const a=ans[c.id]||(ans[c.id]={first:{}});
+  const q=(key,label,opts)=>{let s=`<label class="q">${label}</label><div class="opts">`;
+    opts.forEach(([v,t])=>{s+=`<label class="opt" data-k="${key}" data-v="${v}"><input type="radio" name="${c.id}-${key}" value="${v}" ${a[key]==v?'checked':''}> ${t}</label>`;});
+    return s+`</div><div class="fb" id="fb-${key}"></div>`;};
+  h+='<div class="card">';
+  h+=q('ev','١. ما الدليل الحاسم الذي يميّز هذه القضية؟',[...sn].map(k=>[k,TOOLS.find(t=>t.k===k).ic+' '+c.ev[k]]));
+  h+=q('part','٢. أيّ جزء من النبات تضرر؟',Object.entries(PARTS));
+  h+=q('func','٣. أيّ وظيفة لم يعد هذا الجزء يؤديها جيدًا؟',Object.entries(FUNCS));
+  h+=q('cause','٤. ما سبب ضعف النمو؟',c.causes.map((t,i)=>[i,t]));
+  h+=`<label class="q">٥. اكتب استنتاجك بكلماتك:</label><textarea id="concl" placeholder="ضعف نمو النبتة لأن ...">${a.concl||''}</textarea>`;
+  h+=`<div style="text-align:center;margin-top:10px"><button class="btn" id="check">🔎 تحقّق من تحليلي</button></div></div>`;
+  body.innerHTML=h;
+  body.querySelectorAll('.g').forEach(g=>g.replaceWith($('#jothayr').content.cloneNode(true)));
+  body.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=()=>{a[r.name.split('-')[1]]=r.value;});
+  $('#concl').oninput=e=>a.concl=e.target.value;
+  $('#check').onclick=()=>check(c);
+  if(a.solved)check(c,true);
+}
+function check(c,silent){
+  const a=ans[c.id];const keys=['ev','part','func','cause'];let all=true;
+  keys.forEach(k=>{
+    const keyv=[].concat(k==='ev'&&c.alsoEv?[c.key.ev,...c.alsoEv]:[c.key[k]]).map(String);
+    const ok=a[k]!=null&&keyv.includes(String(a[k]));
+    if(a.first[k]===undefined&&a[k]!=null)a.first[k]=ok;  // first attempt per element
+    const fb=$('#fb-'+k);fb.className='fb on '+(ok?'ok':'no');
+    if(a[k]==null){fb.textContent='اختر إجابة أولًا.';all=false;}
+    else if(ok){fb.textContent='✔ أحسنت! '+praise(k,c);}
+    else{fb.textContent='🤔 جُذيْر يسأل: '+c.hints[k];all=false;}
+    document.querySelectorAll(`.opt[data-k="${k}"]`).forEach(o=>{o.classList.remove('right','wrong');if(o.querySelector('input').checked)o.classList.add(ok?'right':'wrong');});
+  });
+  if(all&&!a.solved){a.solved=true;updateChip();if(!silent)speak('أحسنت يا محقق! حللت القضية.');
+    if(solvedCount()===3&&c.id!=='d'){setTimeout(finish,900);}
+    else if(c.id==='d'){setTimeout(finish,900);}
+    renderBoard();}
+}
+function praise(k,c){return{ev:'هذا الدليل لا يظهر إلا في هذه القضية.',part:'حددت الجزء المتضرر.',func:'ربطت الجزء بوظيفته.',cause:'ربطت الدليل بالوظيفة وبسبب ضعف النمو.'}[k];}
+
+/* ===================== REPORT ===================== */
+function finish(){
+  clearInterval(tick);const ms=Date.now()-t0;
+  const list=active.filter(c=>ans[c.id]&&ans[c.id].solved);
+  let firstOk=0,total=0;
+  let h='<table><tr><th>القضية</th><th>الدليل الحاسم</th><th>الجزء</th><th>الوظيفة المتأثرة</th><th>السبب</th></tr>';
+  list.forEach(c=>{const a=ans[c.id];['ev','part','func','cause'].forEach(k=>{total++;if(a.first[k])firstOk++;});
+    h+=`<tr><td>${c.letter}</td><td>${c.ev[c.key.ev]}</td><td>${PARTS[c.key.part]}</td><td>${FUNCS[c.key.func]}</td><td>${c.causes[c.key.cause]}${a.concl?'<br><i>استنتاجي: '+a.concl.replace(/</g,'&lt;')+'</i>':''}</td></tr>`;});
+  h+='</table>';
+  const pct=Math.round(100*firstOk/Math.max(1,total));
+  $('#reportTable').innerHTML=h;$('#acc').textContent=pct+'%';$('#tTotal').textContent=fmt(ms);
+  $('#reportMsg').innerHTML=pct>=80?'رائع! حللت القضايا بدقة عالية. أنت جاهز للتقييم النهائي.':'أحسنت لأنك أكملت القضايا! راجع التلميحات التي احتجت إليها، ثم انتقل إلى التقييم النهائي.';
+  $('#toBonus').style.display=bonusOn?'none':'inline-block';
+  show('report');
+}
+$('#toBonus').onclick=()=>{
+  if(!bonusOn){bonusOn=true;active.push(BONUS);seen[BONUS.id]=new Set();}
+  if(mode==='fb'){const b=document.createElement('button');b.className='tab';b.dataset.pick=3;b.textContent='د';b.onclick=()=>pickFallback(3);$('#fallbackHelp').appendChild(b);pickFallback(3);show(null);}
+  else{ // in AR the bonus is examined without the card
+    if(!confirm('الملف السري يُفحص في وضع «بدون كاميرا». احفظ تقريرك أولًا (زر «احفظ التقرير»). هل تريد فتح الملف السري الآن؟'))return;
+    sessionStorage.setItem('gd-bonus','1');location.href=location.pathname+'?bonus=1';}
+};
+if(new URLSearchParams(location.search).get('mode')==='fb'){boot('fb');}
+else if(new URLSearchParams(location.search).get('bonus')==='1'){ // open directly in no-camera mode on bonus
+  bonusOn=true;active.push(BONUS);seen[BONUS.id]=new Set();
+  boot('fb').then(()=>setTimeout(()=>{const b=document.createElement('button');b.className='tab';b.dataset.pick=3;b.textContent='د';b.onclick=()=>pickFallback(3);$('#fallbackHelp').appendChild(b);pickFallback(3);},800));
+}
+</script>
+</body>
+</html>

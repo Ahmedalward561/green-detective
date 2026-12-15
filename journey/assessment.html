@@ -79,7 +79,7 @@ table.data th,table.data td{border:2px solid #e0d2ad;padding:8px;text-align:cent
     <li>تنجح إذا حصلت على <b>٨ من ١٠ (٨٠٪) أو أكثر</b>.</li>
     <li>الوقت المقترح: <b>١٥ دقيقة</b>. الوقت يُعرض لك فقط، ولن يُغلق التقييم.</li>
     <li>تستطيع التنقل بين الأسئلة وتغيير إجاباتك قبل التسليم.</li>
-    <li>بعد التسليم يعرض لك جُذيْر نتيجتك وتصحيح كل سؤال مع السبب.</li>
+    <li>بعد التسليم يعرض لك جُذيْر نتيجتك، ويرشدك إلى ما تحتاج إلى مراجعته.</li>
    </ul>
    <p class="small" id="prev"></p>
   </div>
@@ -104,19 +104,19 @@ table.data th,table.data td{border:2px solid #e0d2ad;padding:8px;text-align:cent
 
 <div class="modal" id="confirm"><div class="card"><h2>⚠️ انتبه</h2><p id="confirmTxt" style="font-size:19px"></p><button class="btn ghost" id="cBack">أعود للإجابة</button> <button class="btn gold" id="cGo">أسلّم الآن</button></div></div>
 
+<script src="../assets/gd-common.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 $$('.jzslot').forEach(s=>s.appendChild($('#jz').content.cloneNode(true)));
 let voice=null;function pv(){voice=speechSynthesis.getVoices().find(x=>/^ar/i.test(x.lang))||null;}
 if('speechSynthesis' in window){pv();speechSynthesis.onvoiceschanged=pv;}
-function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.speak(u);}
+function speak(t){var e=window.event,b=e&&e.target&&e.target.closest?e.target.closest('.say'):null;gdSpeak(t,b);}
 
-/* simple scene drawings */
-const pot=(x,soil)=>`<path d="M${x-40} 150h80l-10 50h-60z" fill="#c0703a" stroke="#7a3e17" stroke-width="3"/><rect x="${x-44}" y="142" width="88" height="12" rx="4" fill="${soil}"/>`;
+/* scene drawings: shared art (assets/gd-common.js) */
+const ART=GDArt;
 const SVG={
- soaked:`<svg class="scene" viewBox="0 0 300 210">${pot(150,'#2e1c10')}<ellipse cx="150" cy="146" rx="40" ry="5" fill="#5aa9e6"/><path d="M150 144 Q150 100 178 86" stroke="#9a8c37" stroke-width="6" fill="none"/><ellipse cx="178" cy="96" rx="18" ry="7" fill="#a99a3d" transform="rotate(65 178 96)"/><ellipse cx="156" cy="110" rx="16" ry="7" fill="#a99a3d" transform="rotate(70 156 110)"/><path d="M230 120h50v80h-50z" fill="#3a2414" stroke="#7a3e17" stroke-width="2"/><path d="M255 124v40M255 140l-12 14M255 150l12 14" stroke="#4a3524" stroke-width="5"/><text x="255" y="112" text-anchor="middle" font-family="Tajawal" font-size="14" font-weight="700" fill="#3b2406">الجذور</text><text x="70" y="40" text-anchor="middle" font-family="Tajawal" font-size="15" font-weight="700" fill="#1565c0">ماء يغطي التربة</text></svg>`
+ soaked:`<svg class="scene" viewBox="0 0 300 210">${ART.sky(300,210)}${ART.plant(120,142,72,{pairs:2,fill:'#bdb44e',stem:'#8a8a3a',droop:72})}${ART.pot(120,140,'#2e1c10')}<ellipse cx="120" cy="141" rx="36" ry="3.6" fill="#5aa9e6"/><path d="M96 139q5-3 10 0M128 139q5-3 10 0" stroke="#d6efff" stroke-width="1.5" fill="none"/><g transform="translate(234 116)"><rect x="-42" y="0" width="84" height="80" rx="10" fill="#3a2414" stroke="#7a3e17" stroke-width="2"/><rect x="-42" y="0" width="84" height="24" rx="10" fill="#4a86c5" opacity=".65"/><path d="M0 4v38M0 20l-14 16M0 30l14 14M-14 36l-6 6M14 44l5 7" stroke="#3a2a1c" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M0 4v38M0 20l-14 16M0 30l14 14" stroke="#5a4532" stroke-width="2" stroke-linecap="round" fill="none"/></g>${ART.label(234,108,'الجذور من قريب','#3b2406',13)}${ART.label(120,30,'ماء يغطي التربة منذ أيام','#1565c0',15)}</svg>`
 };
-
 /* Questions: answers are checked only after submission */
 const Q=[
  {id:'soaked',type:'mc',tag:'تحليل الأدلة',scene:'soaked',text:'نبتة ذابلة، تربتها مغطاة بالماء منذ أيام، وجذورها داكنة وطرية. ما السبب الأرجح لذبولها؟',
@@ -152,7 +152,16 @@ const Q=[
   why:'الثقوب تُخرج الماء الزائد فتبقى فراغات للهواء، والتربة الرطبة تعطي الجذور الماء: ماء وهواء معًا.'}
 ];
 
-const KEY='gd_assess_high_v1';
+const REV={soaked:'المنطقة ٣ «الفيضان»: ماذا حدث للفقاعات وللجذور عندما زاد الري؟',
+compare:'التحدي الختامي: قارن التربة في النبتتين قبل أن تقرر.',
+hairs:'المنطقة ١ «لعبة الإسفنجة»: لماذا امتص الجذر ذو الشعيرات ماءً أكثر؟',
+transplant:'المنطقة ١: ماذا يحدث للامتصاص إذا قلّت الشعيرات الجذرية؟',
+evidence:'التحدي الختامي: المحقق يفحص النبتة نفسها وتربتها كلها، لا الأصيص.',
+chain:'المنطقتان ٢ و٣: ماذا تحتاج الجذور غير الماء؟ وماذا يحدث عندما تمتلئ الفراغات بالماء؟',
+stem:'تذكّر طريق الماء: إذا كانت التربة والجذور سليمة، فأين ينقطع الطريق؟',
+leaves:'تذكّر سلسلة النمو: أيّ جزء يصنع الغذاء؟ وماذا يحدث إذا قلّ هذا الجزء؟',
+claim:'التحدي الختامي: هل احتاجت النبتتان الذابلتان الشيء نفسه؟',
+best:'تذكّر القاعدة التي اكتشفتها: الجذور تحتاج إلى شيئين معًا.'};const KEY='gd_assess_high_v1';
 let H=JSON.parse(localStorage.getItem(KEY)||'{"attempts":[]}');
 let A,cur=0,t0,timer,order;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -221,12 +230,17 @@ function finish(){
  H.attempts.push({score,pass,secs,date:new Date().toISOString().slice(0,10),detail:Object.fromEntries(Q.map((q,i)=>[q.id,res[i]]))});
  localStorage.setItem(KEY,JSON.stringify(H));
  const mm=`${secs/60|0}:${String(secs%60).padStart(2,'0')}`;
+ const fails=H.attempts.filter(x=>!x.pass).length, showKey=pass||fails>=2;
  $('#resTop').innerHTML=pass
   ?`<div style="font-size:60px">🏅</div><p class="score">${score} من 10</p><h2>${score*10}٪ – نجحت في تقييم المحقق الخبير! 🎉</h2><p style="font-size:19px">تحلّل الأدلة ولا تحكم من دليل واحد. أنت جاهز للقضية الكبرى!</p><p class="small">الوقت: ${mm} • المحاولة رقم ${H.attempts.length}</p>`
-  :`<div style="font-size:60px">🔎</div><p class="score">${score} من 10</p><h2>${score*10}٪ – ${score>=5?'اقتربت!':'لا بأس، لنراجع الأدلة معًا.'} تحتاج إلى ٨ على الأقل</h2><p style="font-size:19px">راجع التصحيح بالأسفل، ثم عُد إلى الرحلة أو حاول مرة أخرى. الأسئلة نفسها لكن بترتيب خيارات مختلف.</p><p class="small">الوقت: ${mm} • المحاولة رقم ${H.attempts.length}</p>`;
- $('#review').innerHTML=Q.map((q,i)=>`<div class="review ${res[i]?'ok':'no'}"><div class="q">${res[i]?'✅':'🟠'} ${i+1}. ${q.text}</div><div class="a">إجابتك: ${shown(q)}</div>${res[i]?'':`<div class="a"><b>الإجابة الصحيحة:</b> ${key(q)}</div>`}<div class="why">💡 ${q.why}</div></div>`).join('');
- $('#resBtns').innerHTML=pass
-  ?`<a class="btn gold" href="../case/index.html">🕵️ إلى قضية مزرعة البديع</a> <a class="btn ghost" href="../index.html">🏠 الرئيسية</a>`
+  :`<div style="font-size:60px">🔎</div><p class="score">${score} من 10</p><h2>${score*10}٪ – ${score>=5?'اقتربت!':'لا بأس، لنراجع الأدلة معًا.'} تحتاج إلى ٨ على الأقل</h2><p style="font-size:19px">${fails>=2?'راجع التصحيح بالأسفل مع معلمك، فهو سيساعدك.':'اتبع إرشاد جُذيْر بالأسفل، وعُد إلى الجزء الذي يحتاج إلى مراجعة، ثم حاول مرة أخرى. لديك محاولة ثانية.'}</p><p class="small">الوقت: ${mm} • المحاولة رقم ${H.attempts.length}</p>`;
+ $('#review').previousElementSibling.textContent=showKey?'🔍 تصحيح الأسئلة':'🧭 ما تحتاج إلى مراجعته';
+ $('#review').innerHTML=(showKey?'':'<p style="font-size:18px;margin:4px 0 10px">🔎 لن نكشف الإجابات الآن، لتكتشفها بنفسك في المحاولة القادمة. اتبع إرشاد جُذيْر لكل سؤال لم تُصبه:</p>')+Q.map((q,i)=>showKey
+  ?`<div class="review ${res[i]?'ok':'no'}"><div class="q">${res[i]?'✅':'🟠'} ${i+1}. ${q.text}</div><div class="a">إجابتك: ${shown(q)}</div>${res[i]?'':`<div class="a"><b>الإجابة الصحيحة:</b> ${key(q)}</div>`}<div class="why">💡 ${q.why}</div></div>`
+  :`<div class="review ${res[i]?'ok':'no'}"><div class="q">${res[i]?'✅':'🟠'} ${i+1}. ${q.text}</div>${res[i]?'':`<div class="why">🧭 ${REV[q.id]}</div>`}</div>`).join(''); $('#resBtns').innerHTML=pass
+  ?`<a class="btn gold" href="../case/index.html">🕵️ إلى قضية مزرعة البديع</a>  <a class="btn ghost" href="../index.html">🏠 الرئيسية</a>`
+  :fails>=2
+  ?`<p style="font-size:19px">حاولتَ مرتين، وهذا جهد رائع 👏. راجع التصحيح أعلاه مع معلمك، ثم انتقل إلى القضية بمساعدته.</p><a class="btn gold" href="../case/index.html">🧑‍🏫 إلى القضية بدعم المعلم</a> <a class="btn ghost" href="index.html">↩ عُد إلى الرحلة</a>`
   :`<button class="btn gold" id="retry">🔁 حاول مرة أخرى</button> <a class="btn ghost" href="index.html">↩ عُد إلى الرحلة</a>`;
  const r=$('#retry');if(r)r.onclick=begin;
  show('result');

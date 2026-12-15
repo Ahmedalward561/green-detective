@@ -95,13 +95,14 @@ a-scene{position:fixed;inset:0}
 
 <div class="overlay" id="panelBox"><div class="panel" id="panel"></div></div>
 
+<script src="../assets/gd-common.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 $$('.jzslot').forEach(s=>s.appendChild($('#jz').content.cloneNode(true)));
 /* ---------- speech & sound ---------- */
 let voice=null;function pv(){voice=speechSynthesis.getVoices().find(x=>/^ar/i.test(x.lang))||null;}
 if('speechSynthesis' in window){pv();speechSynthesis.onvoiceschanged=pv;}
-function speak(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,''));u.lang='ar-SA';if(voice)u.voice=voice;u.rate=.92;speechSynthesis.speak(u);}
+function speak(t){var e=window.event,b=e&&e.target&&e.target.closest?e.target.closest('.say'):null;gdSpeak(t,b);}
 let AC=null;function beep(f=660,d=.12,type='sine',v=.12){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d);}catch(e){}}
 const good=()=>{beep(660);setTimeout(()=>beep(880),110);},bad=()=>beep(220,.2,'triangle');
 function say(t){$('#hint .txt').innerHTML=t;}

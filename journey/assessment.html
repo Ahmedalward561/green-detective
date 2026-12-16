@@ -115,7 +115,8 @@ function speak(t){var e=window.event,b=e&&e.target&&e.target.closest?e.target.cl
 /* scene drawings: shared art (assets/gd-common.js) */
 const ART=GDArt;
 const SVG={
- soaked:`<svg class="scene" viewBox="0 0 300 210">${ART.sky(300,210)}${ART.plant(120,142,72,{pairs:2,fill:'#bdb44e',stem:'#8a8a3a',droop:72})}${ART.pot(120,140,'#2e1c10')}<ellipse cx="120" cy="141" rx="36" ry="3.6" fill="#5aa9e6"/><path d="M96 139q5-3 10 0M128 139q5-3 10 0" stroke="#d6efff" stroke-width="1.5" fill="none"/><g transform="translate(234 116)"><rect x="-42" y="0" width="84" height="80" rx="10" fill="#3a2414" stroke="#7a3e17" stroke-width="2"/><rect x="-42" y="0" width="84" height="24" rx="10" fill="#4a86c5" opacity=".65"/><path d="M0 4v38M0 20l-14 16M0 30l14 14M-14 36l-6 6M14 44l5 7" stroke="#3a2a1c" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M0 4v38M0 20l-14 16M0 30l14 14" stroke="#5a4532" stroke-width="2" stroke-linecap="round" fill="none"/></g>${ART.label(234,108,'الجذور من قريب','#3b2406',13)}${ART.label(120,30,'ماء يغطي التربة منذ أيام','#1565c0',15)}</svg>`
+ /* Gemini illustration (glass pot: waterlogged soil, dark roots) + vector labels */
+ soaked:`<svg class="scene" viewBox="0 0 300 210">${ART.photo('soaked',210)}<path d="M196 72Q160 82 132 108" stroke="#fff" stroke-width="4.5" fill="none" opacity=".8"/><path d="M196 72Q160 82 132 108" stroke="#1565c0" stroke-width="2" fill="none" stroke-dasharray="4 3"/>${ART.tag(222,66,'ماء يغطي التربة منذ أيام','#1565c0',12)}<path d="M180 148Q150 146 120 136" stroke="#3b2406" stroke-width="2" fill="none" stroke-dasharray="4 3"/>${ART.tag(230,152,'جذور داكنة طرية','#3b2406',13)}</svg>`
 };
 /* Questions: answers are checked only after submission */
 const Q=[

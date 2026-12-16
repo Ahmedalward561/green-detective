@@ -238,13 +238,9 @@ $('#soundBtn').onclick=e=>{ auto=!auto; e.target.textContent='🔊 القراء�
 /* ---------- SVG plant drawing ---------- */
 const G=272, X=200;
 function bg(o={}){
- return `<rect width="400" height="${G}" fill="url(#gSky)"/>
- <g transform="translate(340 58)" class="sun"><g stroke="#ffc400" stroke-width="5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="0" y1="-36" x2="0" y2="-48" transform="rotate(${a})"/>`).join('')}</g><circle r="28" fill="url(#gSun)"/></g>
- <path d="M30 70q14-14 30 0q12-10 24 2q14 0 12 12H24q-8-12 6-14z" fill="#fff" opacity=".9"/>
- <rect y="${G}" width="400" height="${440-G}" fill="url(#gSoil)"/>
- ${[[40,300,5],[90,350,4],[330,320,6],[290,400,4],[60,410,5],[360,380,3],[150,420,4],[250,300,3]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r+2}" ry="${r}" fill="#a87a4a" opacity=".55"/>`).join('')}
- <path d="M0 ${G-6} Q20 ${G-16} 30 ${G-4} Q45 ${G-18} 60 ${G-4} Q80 ${G-14} 95 ${G-3} L400 ${G-3} Q385 ${G-16} 370 ${G-4} Q350 ${G-18} 335 ${G-4} Q320 ${G-12} 305 ${G-3} Z" fill="#5fb04a"/>
- <rect y="${G-4}" width="400" height="8" fill="#4c9a3c"/>
+ /* Gemini garden backdrop (sky, grass, soil cross-section); its soil line is measured to sit on G */
+ return `<rect width="400" height="${G}" fill="url(#gSky)"/><rect y="${G}" width="400" height="${440-G}" fill="url(#gSoil)"/>
+ <image href="../assets/art/scenes/room-garden.jpg" x="-20" y="-22" width="440" height="440" preserveAspectRatio="none"/>
  ${o.label!==false?`<g font-family="Tajawal" font-weight="900" font-size="15"><rect x="300" y="${G+10}" width="88" height="24" rx="12" fill="#00000033"/><text x="344" y="${G+27}" text-anchor="middle" fill="#fff3dc">تحت التربة ⬇</text><rect x="300" y="${G-40}" width="88" height="24" rx="12" fill="#ffffffaa"/><text x="344" y="${G-23}" text-anchor="middle" fill="#2f6b2a">فوق التربة ⬆</text></g>`:''}`;
 }
 function rootsSVG(x=X,g=G,s=1){
@@ -442,8 +438,8 @@ function room4(){
  const draw=()=>{
   const a=hA(day), pairsA=2+(day>=3?1:0)+(day>=6?1:0);
   const bYellow=day>=4, bDroop=day>=5?18:0;
-  let s=`<rect width="480" height="440" fill="url(#gSky)"/><g transform="translate(420 52)"><g stroke="#ffc400" stroke-width="5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(t=>`<line x1="0" y1="-32" x2="0" y2="-42" transform="rotate(${t})"/>`).join('')}</g><circle r="24" fill="url(#gSun)"/></g>
-  <rect y="380" width="480" height="60" fill="#d9c7a0"/><rect y="376" width="480" height="8" fill="#b89b6a"/>`;
+  /* Gemini classroom backdrop: window with sun, table front edge at y≈379 where the pots stand */
+  let s=`<rect width="480" height="440" fill="url(#gSky)"/><image href="../assets/art/scenes/room-table.jpg" x="-53.3" y="0" width="586.7" height="440" preserveAspectRatio="none"/>`;
   s+=pot(120)+plantAt(120,a,{pairs:pairsA});
   s+=pot(360)+plantAt(360,hB(),{pairs:2,yellow:bYellow&&uncovered,pale:bYellow&&!uncovered,droop:bDroop});
   if(!uncovered){ const top=292-6*PX; s+=`<path d="M${360-62} 296 L${360-50} ${top-26} Q360 ${top-48} ${360+50} ${top-26} L${360+62} 296Z" fill="#3b3f46" stroke="#1f2227" stroke-width="3"/><text x="360" y="${top+22}" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="15" fill="#fff">غطاء</text><text x="360" y="${top+42}" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="15" fill="#fff">يحجب الضوء</text>`; }

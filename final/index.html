@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>التقييم النهائي – مختبر المحقق الأخضر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--green:#1f5f3a;--green2:#2e8b57;--gold:#f2b705;--cream:#fff8e6;--ink:#1d2b22}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;color:var(--ink);background:var(--cream)}
+body{background:radial-gradient(circle at 15% 10%,#fff 0,#fff8e6 40%,#f3ead0 100%) fixed;min-height:100vh}
+button,select{font-family:inherit;cursor:pointer}
+.wrap{max-width:860px;margin:0 auto;padding:12px 14px 30px}
+.screen{display:none}.screen.on{display:block}
+.hero{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#7a4a12,#b5651d);color:#fff;border-radius:28px;padding:16px 20px;box-shadow:0 8px 0 #5a3408}
+.hero h1{margin:0;font-size:28px;font-weight:900}.hero p{margin:4px 0 0;font-size:18px}
+.jz{width:84px;height:104px;flex:0 0 84px;background:#fff8e6;border-radius:22px;padding:6px}
+.card{background:#fff;border-radius:24px;border:4px solid #e8dcc0;padding:16px 18px;margin:14px 0;box-shadow:0 6px 0 #e0d2ad}
+.card h2{margin:0 0 8px;font-size:23px;color:var(--green)}
+.card ul{font-size:19px;line-height:1.9;margin:6px 0;padding-right:22px}
+.goal{background:#eef7ee;border-radius:16px;padding:10px 14px;font-size:19px;font-weight:700;line-height:1.7}
+.btn{background:var(--green);color:#fff;border:0;border-radius:18px;padding:13px 22px;font-size:21px;font-weight:900;box-shadow:0 5px 0 #123b24;text-decoration:none;display:inline-block;margin:4px}
+.btn.gold{background:var(--gold);color:#3b2406;box-shadow:0 5px 0 #9b7400}
+.btn.ghost{background:#fff;color:var(--green);border:3px solid var(--green);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.center{text-align:center}
+.top{display:flex;align-items:center;gap:10px;margin:12px 0}
+.bar{flex:1;height:16px;background:#eadfc2;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2e8b57,#7cc26e);width:0;transition:width .3s}
+.pill{background:#fff;border:3px solid var(--gold);border-radius:14px;padding:3px 12px;font-weight:900;white-space:nowrap}
+.pill.warn{border-color:#e67e22;background:#fff1e0;color:#a04000}
+.pill.late{border-color:#c0392b;background:#fdecea;color:#c0392b;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.55}}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.dots button{width:34px;height:34px;border-radius:50%;border:3px solid #d8c9a0;background:#fff;font-weight:900;font-size:15px}
+.dots button.ans{background:#e5f6e5;border-color:var(--green2)}.dots button.cur{border-color:var(--gold);box-shadow:0 0 0 3px #ffe58a}
+.qtag{display:inline-block;background:#fff6d6;border-radius:10px;padding:2px 10px;font-weight:700;color:#7a5a00;font-size:15px}
+.qtext{font-size:22px;font-weight:900;line-height:1.6;margin:8px 0}
+.say{background:var(--gold);border:0;border-radius:50%;width:40px;height:40px;font-size:19px;float:left;margin-right:8px;box-shadow:0 3px 0 #9b7400}
+.scene{display:block;margin:6px auto 10px;max-width:440px;width:100%}
+.opt{display:block;width:100%;text-align:right;background:#f7f3e6;border:3px solid transparent;border-radius:16px;padding:11px 14px;font-size:19px;font-weight:700;margin:7px 0;color:var(--ink);line-height:1.55}
+.opt.pick{border-color:var(--gold);background:#fff6d6}
+.opt .box{display:inline-block;width:24px;height:24px;border:3px solid #b9a76f;border-radius:7px;vertical-align:middle;margin-left:8px;background:#fff}
+.opt.pick .box{background:var(--gold);border-color:#9b7400}
+.row{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.row .lab{flex:0 0 170px;font-size:19px;font-weight:900;background:#eef7ee;border-radius:14px;padding:8px 10px;text-align:center}
+.row select{flex:1;min-width:200px;font-size:18px;padding:10px;border-radius:14px;border:3px solid #d8c9a0;background:#fff;color:var(--ink)}
+.row select.set{border-color:var(--gold);background:#fffbe9}
+table.data{width:100%;border-collapse:collapse;font-size:18px;margin:8px 0}
+table.data th,table.data td{border:2px solid #e0d2ad;padding:7px;text-align:center;line-height:1.5}table.data th{background:#eef7ee}
+.note{background:#fffbe9;border:2px dashed #e0c870;border-radius:14px;padding:8px 12px;font-size:18px;line-height:1.8;margin:6px 0}
+.note li{margin:2px 0}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
+.score{font-size:64px;font-weight:900;color:var(--green);margin:0}
+.review{border-right:8px solid #ccc;padding:10px 14px;margin:10px 0;background:#fff;border-radius:14px}
+.review.ok{border-color:var(--green2)}.review.no{border-color:#e67e22}
+.review .q{font-weight:900;font-size:18px}.review .a{font-size:17px;margin-top:4px}.review .why{font-size:17px;margin-top:4px;color:#355}
+.skills{width:100%;border-collapse:collapse;font-size:17px}
+.skills td{padding:6px 8px;border-bottom:2px solid #f0e6c8}.skills td:last-child{text-align:center;font-weight:900;white-space:nowrap}
+.badge{width:150px;height:auto;display:block;margin:0 auto}
+.small{font-size:15px;color:#666}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}.modal.on{display:flex}
+.modal .card{max-width:440px;text-align:center}
+@media (max-width:640px){.hero h1{font-size:22px}.jz{width:64px;height:80px;flex-basis:64px}.qtext{font-size:19px}.opt{font-size:17px}.row .lab{flex-basis:100%}.score{font-size:48px}table.data{font-size:15px}}
+</style>
+</head>
+<body>
+<template id="jz"><svg class="jz" viewBox="0 0 88 110" aria-label="جُذيْر"></svg></template>
+
+<div class="wrap">
+ <div class="hero"><span class="jzslot" data-jz="investigate"></span><div><h1>🏆 التقييم النهائي: المحقق الأخضر</h1><p>قضايا جديدة لم ترها من قبل. حلّل الأدلة، واكشف سبب ضعف النمو!</p></div></div>
+
+ <!-- START -->
+ <section class="screen on" id="start">
+  <div class="card">
+   <h2>🎯 ماذا نقيس؟</h2>
+   <p class="goal">أن تحلل أسباب ضعف نمو النبات في ضوء وظائف أجزائه، بدقة لا تقل عن ٨٠٪ خلال ٢٠ دقيقة.</p>
+   <h2 style="margin-top:12px">📋 قبل أن تبدأ</h2>
+   <ul>
+    <li>في التقييم <b>١٠ قضايا قصيرة جديدة</b>، لكل قضية درجة واحدة.</li>
+    <li>تنجح إذا حصلت على <b>٨ من ١٠ (٨٠٪) أو أكثر</b>.</li>
+    <li>الوقت: <b>٢٠ دقيقة</b>. يظهر العدّ التنازلي أعلى الشاشة، وعندما ينتهي الوقت تُسلَّم إجاباتك تلقائيًا.</li>
+    <li>اقرأ الأدلة كلها: الرسم البياني، والجداول، والصور، والملاحظات. بعض الأدلة مهم، وبعضها لا علاقة له بالسبب!</li>
+    <li>تستطيع التنقل بين الأسئلة وتغيير إجاباتك قبل التسليم.</li>
+   </ul>
+   <p class="small" id="prev"></p>
+  </div>
+  <p class="center"><button class="btn gold" id="begin">ابدأ التقييم النهائي ▶</button> <a class="btn ghost" href="../index.html">🏠 الرئيسية</a></p>
+ </section>
+
+ <!-- QUIZ -->
+ <section class="screen" id="quiz">
+  <div class="top"><span class="pill" id="qnum"></span><div class="bar"><i id="barI"></i></div><span class="pill" id="clock">⏳ 20:00</span></div>
+  <div class="dots" id="dots"></div>
+  <div class="card" id="qcard"></div>
+  <div class="nav"><button class="btn ghost" id="prevQ">→ السابق</button><button class="btn" id="nextQ">التالي ←</button><button class="btn gold" id="submit">✔ سلّم إجاباتي</button></div>
+ </section>
+
+ <!-- RESULT -->
+ <section class="screen" id="result">
+  <div class="card center" id="resTop"></div>
+  <div class="card"><h2>🧠 مهارات التحليل عندك</h2><table class="skills" id="skills"></table></div>
+  <div class="card"><h2>🔍 تصحيح الأسئلة</h2><div id="review"></div></div>
+  <p class="center" id="resBtns"></p>
+ </section>
+</div>
+
+<div class="modal" id="confirm"><div class="card"><h2>⚠️ انتبه</h2><p id="confirmTxt" style="font-size:19px"></p><button class="btn ghost" id="cBack">أعود للإجابة</button> <button class="btn gold" id="cGo">أسلّم الآن</button></div></div>
+
+<script src="../assets/gd-common.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$$('.jzslot').forEach(s=>s.appendChild($('#jz').content.cloneNode(true)));
+function speak(t){var e=window.event,b=e&&e.target&&e.target.closest?e.target.closest('.say'):null;gdSpeak(t,b);}
+const AD=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+
+/* ===== the goal's time limit (المعتمد: «خلال 20 دقيقة») and the pass mark (80%) ===== */
+const LIMIT=20*60, PASS=8;
+
+/* ===== scenes: Gemini illustrations + vector evidence (shared art in assets/gd-common.js) ===== */
+const ART=GDArt;['noon','stretch','shade'].forEach(n=>{new Image().src='../assets/art/scenes/'+n+'.jpg';});
+function chart(){ // growth of two bean plants, weeks 0-4 (cm)
+ const A=[2,5,8,11,14],B=[2,5,8,8.5,9],X=w=>48+w*58,Y=c=>176-c*9.5;
+ const line=(d,c)=>`<polyline points="${d.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`+d.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="#fff" stroke="${c}" stroke-width="3"/>`).join('');
+ let g=`<rect x="0" y="0" width="300" height="220" rx="16" fill="#fffdf5"/>`;
+ for(let c=0;c<=16;c+=4)g+=`<line x1="${X(0)}" y1="${Y(c)}" x2="${X(4)}" y2="${Y(c)}" stroke="#eee3c4" stroke-width="1.5"/><text x="${X(0)-10}" y="${Y(c)+5}" font-size="13" text-anchor="end" fill="#5a4a2a" font-family="Tajawal">${AD(c)}</text>`;
+ for(let w=0;w<=4;w++)g+=`<text x="${X(w)}" y="196" font-size="13" text-anchor="middle" fill="#5a4a2a" font-family="Tajawal">${AD(w)}</text>`;
+ g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(4)}" y2="${Y(0)}" stroke="#5a4a2a" stroke-width="2"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(16)}" stroke="#5a4a2a" stroke-width="2"/>`;
+ g+=`<line x1="${X(2)}" y1="${Y(0)}" x2="${X(2)}" y2="${Y(16)-4}" stroke="#1565c0" stroke-width="2" stroke-dasharray="5 4"/><text x="${X(2)+4}" y="${Y(16)-8}" font-size="12" fill="#1565c0" font-family="Tajawal" font-weight="700">انسداد الأنبوب</text>`;
+ g+=line(A,'#2e8b57')+line(B,'#e67e22');
+ g+=`<text x="150" y="214" font-size="13" text-anchor="middle" fill="#5a4a2a" font-family="Tajawal" font-weight="700">الأسبوع</text><text x="14" y="${Y(16)-8}" font-size="13" fill="#5a4a2a" font-family="Tajawal" font-weight="700">الطول (سم)</text>`;
+ g+=`<rect x="196" y="${Y(4)-16}" width="92" height="46" rx="10" fill="#fff" stroke="#e0d2ad"/><line x1="276" y1="${Y(4)-2}" x2="260" y2="${Y(4)-2}" stroke="#2e8b57" stroke-width="4"/><text x="254" y="${Y(4)+3}" font-size="13" text-anchor="start" style="direction:rtl" font-family="Tajawal" font-weight="700" fill="#1f5f3a">نبتة «أ»</text><line x1="276" y1="${Y(4)+18}" x2="260" y2="${Y(4)+18}" stroke="#e67e22" stroke-width="4"/><text x="254" y="${Y(4)+23}" font-size="13" text-anchor="start" style="direction:rtl" font-family="Tajawal" font-weight="700" fill="#a04000">نبتة «ب»</text>`;
+ return `<svg class="scene" viewBox="0 0 300 220" style="direction:ltr" role="img" aria-label="رسم بياني لطول نبتتين خلال أربعة أسابيع">${g}</svg>`;}
+const SVG={
+ chart:chart(),
+ shade:`<svg class="scene" viewBox="0 0 300 220">${ART.photo('shade',220)}${ART.tag(196,206,'حوض الخضار في ظل الشجرة','#1f5f3a',12)}</svg>`,
+ noon:`<svg class="scene" viewBox="0 0 300 220">${ART.photo('noon',220)}${ART.tag(150,206,'أصيص صغير على السطح وقت الظهر','#a04000',12)}</svg>`,
+ stretch:`<svg class="scene" viewBox="0 0 300 220">${ART.photo('stretch',220)}${ART.tag(80,206,'نبتة الغرفة المظلمة','#37474f',12)}${ART.tag(216,206,'نبتة قرب النافذة','#1f5f3a',12)}</svg>`
+};
+
+/* ===== 10 new analysis cases (not taken from the activities or the path assessments) =====
+   sk = analysis skill measured; answers are checked only after submission. */
+const SK={data:'قراءة البيانات واستنتاج السبب',sort:'تمييز الأدلة المهمة من غير المهمة',fair:'التخطيط لمقارنة عادلة',link:'ربط الدليل بالجزء ووظيفته',chain:'بناء سلسلة السبب والنتيجة',test:'اختبار الفرضيات بالأدلة',judge:'تقويم الادعاءات وتحديد أكثر من سبب'};
+const Q=[
+ {id:'graph',sk:'data',type:'mc',tag:'رسم بياني',scene:'chart',
+  text:'قاست مريم طول نبتتي فاصوليا كل أسبوع، وكانت تسقيهما بأنبوب ري واحد. في نهاية الأسبوع الثاني انسدّ الفرع الذي يوصل الماء إلى نبتة «ب» فقط، وبقيت النبتتان في الشمس نفسها. ماذا تستنتج من الرسم؟',
+  o:['نمت «ب» مثل «أ» في الأسبوعين الأولين، ثم كاد نموها يتوقف، لأن جذورها لم تعد تجد ماءً تمتصه','لم تنمُ «ب» أبدًا منذ بداية التجربة','توقف نمو «ب» لأن أوراقها لم تعد تحصل على ضوء الشمس','نمت النبتتان بالسرعة نفسها طوال الأسابيع الأربعة'],a:0,
+  why:'الخطان متطابقان حتى الأسبوع ٢، ثم يكاد خط «ب» يصبح مستويًا. الشمس لم تتغير، والذي تغيّر هو الماء: لا ماء تمتصه الجذور، فيضعف النمو.',
+  rev:'تتبّع الخطين أسبوعًا بأسبوع: متى بدأ خط «ب» يختلف؟ وما الشيء الوحيد الذي تغيّر في تلك اللحظة؟ وأي جزء يحتاج إليه؟'},
+ {id:'clues',sk:'sort',type:'multi',tag:'دفتر ملاحظات',
+  note:['الأصيص لونه أزرق.','اشترى النبتة من المشتل يوم الخميس.','في منتصف الساق جرح عميق من خيط ربطها بقوة.','الأوراق التي فوق الجرح ذابلة، والتي تحته نضرة.','التربة رطبة.'],
+  text:'يحقق فيصل في نبتة طماطم ضعيفة في حديقة بيتهم، وهذه ملاحظاته. أيّ الملاحظات <u>لا تساعده</u> في معرفة سبب ضعفها؟ (اختر كل الإجابات الصحيحة)',
+  o:['الأصيص لونه أزرق','اشترى النبتة يوم الخميس','في منتصف الساق جرح عميق','الأوراق فوق الجرح ذابلة وتحته نضرة','التربة رطبة'],a:[0,1],
+  why:'لون الأصيص ويوم الشراء لا علاقة لهما بوظائف أجزاء النبات. أما «التربة رطبة» فهي مهمة، لأنها تستبعد العطش، فتوجّه البحث إلى الساق المجروحة.',
+  rev:'لكل ملاحظة اسأل: هل لها علاقة بجزء من أجزاء النبات أو بما يحتاجه؟ وتذكّر أن الدليل الذي يستبعد سببًا هو دليل مهم أيضًا.'},
+ {id:'fair',sk:'fair',type:'mc',tag:'تصميم تجربة',
+  table:[['النبتة','المكان','الري','النوع'],['١','في الشمس','كل يومين','فاصوليا'],['٢','في الظل','كل يومين','فاصوليا'],['٣','في الظل','بلا ري','فاصوليا'],['٤','في الشمس','كل يومين','نعناع']],
+  text:'تريد سارة أن تعرف: هل يؤثر ضوء الشمس في نمو النبات؟ أيّ نبتتين من الجدول تقارن بينهما لتكون المقارنة عادلة؟',
+  o:['النبتة ١ والنبتة ٢','النبتة ١ والنبتة ٣','النبتة ٢ والنبتة ٤','النبتة ٣ والنبتة ٤'],a:0,
+  why:'النبتتان ١ و٢ تختلفان في الضوء فقط، والري والنوع متشابهان. فإذا اختلف نموهما عرفنا أن السبب هو الضوء.',
+  rev:'في المقارنة العادلة نغيّر شيئًا واحدًا فقط، ونبقي كل الأشياء الأخرى متشابهة. افحص كل زوج: كم شيئًا يختلف فيه؟'},
+ {id:'table',sk:'link',type:'mc',tag:'جدول أدلة',
+  table:[['','التربة','الجذور','الساق','الأوراق'],['الريحان','رطبة','سليمة','انسحقت قرب أسفلها تحت كرة','كلها ذابلة'],['الفلفل','جافة جدًا','سليمة','سليمة','كلها ذابلة'],['النعناع','رطبة','سليمة','سليمة','خضراء، لكن قُصّ أغلبها']],
+  text:'ثلاث نبتات في حديقة المدرسة ضعيفة النمو. في أيّ نبتة لا يصل الماء إلى الأوراق لأن الجزء الذي ينقله تضرّر؟',
+  o:['الريحان','الفلفل','النعناع','لا توجد نبتة كذلك'],a:0,
+  why:'في الريحان: التربة رطبة والجذور سليمة، فالماء يدخل، لكن الساق المسحوقة لا تنقله، فذبلت الأوراق كلها. الفلفل ذابل أيضًا، لكن سببه جفاف التربة لا الساق.',
+  rev:'الذبول يظهر في نبتتين! قارن بينهما عمودًا عمودًا: في أيّهما الماء موجود ويدخل الجذور، ثم ينقطع في الطريق إلى الأوراق؟'},
+ {id:'shade',sk:'chain',type:'order',tag:'سلسلة السبب والنتيجة',scene:'shade',
+  text:'كبرت شجرة بجانب حوض الخضار في المدرسة، فصار ظلها يغطي الحوض كله. رتّب ما حدث للخضار من البداية إلى النهاية.',
+  rows:['١ – أولًا','٢ – ثانيًا','٣ – ثالثًا','٤ – أخيرًا'],
+  choices:['أغصان الشجرة الكثيفة تحجب الشمس عن الحوض','أوراق الخضار تحصل على ضوء قليل','الأوراق تصنع غذاءً قليلًا','الخضار تبقى صغيرة وتنمو ببطء'],ans:[0,1,2,3],
+  why:'الظل ← ضوء قليل يصل إلى الأوراق ← الأوراق تصنع غذاءً قليلًا ← نمو بطيء. كل خطوة سبب للتي بعدها.',
+  rev:'ابدأ بما تغيّر في المكان، وانتهِ بما رأيناه على الخضار. وفي الوسط اسأل: أي جزء يحتاج إلى الضوء؟ وماذا يصنع به؟'},
+ {id:'test',sk:'test',type:'mc',tag:'فرضيتان',
+  text:'نبتة ذابلة في الصف. قال علي: «إنها عطشى». وقالت منى: «جذورها متضررة». ما أفضل خطوة أولى لنعرف من منهما على حق؟',
+  o:['نلمس التربة: إن كانت جافة فالأرجح أن عليًّا على حق، وإن كانت رطبة نفحص الجذور','نسقيها كثيرًا وننتظر','ننقلها إلى مكان مشمس','نعدّ أوراقها'],a:0,
+  why:'رطوبة التربة دليل يفرّق بين الفرضيتين: الجافة تعني نقص الماء، والرطبة مع الذبول توجّهنا إلى الجذور. أما الري الكثير فقد يضر إن كانت الجذور متضررة.',
+  rev:'ابحث عن دليل واحد تختلف نتيجته إذا كان علي على حق عنها إذا كانت منى على حق.'},
+ {id:'noon',sk:'data',type:'mc',tag:'نمط متكرر',scene:'noon',
+  text:'نبتة نعناع في أصيص صغير على سطح بيت في البحرين. كل يوم عند الظهر تذبل أوراقها، وفي المساء بعد الري تعود نضرة. جذورها وساقها سليمة. ما التفسير الأقوى؟',
+  o:['في حرّ الظهر تجف تربة الأصيص الصغير بسرعة، فلا تجد الجذور ماءً كافيًا تمتصه ليصل إلى الأوراق','الساق مكسورة فلا تنقل الماء','حشرات تأكل الأوراق كل ظهر','النبتة تحتاج إلى ظلام أكثر لتصنع غذاءها'],a:0,
+  why:'النبتة تعود نضرة بعد الري، فالجذور والساق تعملان. المشكلة إذن في وقت الظهر: حرارة تجفف التربة الصغيرة فيقل الماء الذي تمتصه الجذور.',
+  rev:'لاحظ: متى تذبل؟ ومتى تعود نضرة؟ وماذا يحدث بين الوقتين؟ هل يمكن أن تعود النبتة نضرة لو كانت ساقها مكسورة؟'},
+ {id:'two',sk:'judge',type:'multi',tag:'أكثر من سبب',
+  note:['مكانها: زاوية مظلمة في الممر.','لم يسقها أحد منذ أسبوعين، وتربتها جافة.','أوراقها شاحبة وذابلة.','جذورها وساقها سليمة.'],
+  text:'هذه أدلة نبتة ضعيفة النمو. ما <u>السببان</u> اللذان تدل عليهما الأدلة معًا؟ (اختر سببين)',
+  o:['قلة الماء، فلا تجد الجذور ماءً تمتصه','قلة الضوء، فلا تصنع الأوراق غذاءً كافيًا','الساق مكسورة فلا تنقل الماء','الجذور متضررة فلا تمتص الماء','الهواء حولها كثير'],a:[0,1],
+  why:'التربة جافة ← نقص الماء الذي تمتصه الجذور، والمكان مظلم ← نقص الغذاء الذي تصنعه الأوراق. أما الجذور والساق فسليمة، فهما ليستا السبب.',
+  rev:'قد يكون للمشكلة أكثر من سبب! اربط كل دليل بحاجة من حاجات النبات، واستبعد ما تقول الأدلة إنه سليم.'},
+ {id:'claim',sk:'judge',type:'mc',tag:'تقويم ادّعاء',scene:'stretch',
+  text:'زرع خالد نبتتين من العمر نفسه: وضع الأولى في غرفة مظلمة، والثانية قرب النافذة. قال: «نبتة الغرفة المظلمة نمت أفضل لأنها الأطول». ما رأيك؟',
+  o:['أتفق معه، فالنبتة الأطول نموها أفضل دائمًا','لا أتفق: هي أطول، لكن ساقها رفيعة ضعيفة وأوراقها قليلة صغيرة شاحبة، فلم تصنع غذاءً كافيًا، ونمو النبتة الخضراء أفضل','لا أتفق، لأن النبتتين متساويتان في النمو','أتفق معه، لأن الظلام يساعد الأوراق على صنع الغذاء'],a:1,
+  why:'الطول وحده لا يكفي للحكم. نحكم بالساق القوية، وعدد الأوراق، ولونها الأخضر. النبتة في الظلام استطالت باحثةً عن الضوء، لكنها ضعيفة.',
+  rev:'لا تحكم بدليل واحد! انظر إلى الصورة: قارن الساق والأوراق ولونها في النبتتين، لا الطول فقط.'},
+ {id:'dust',sk:'link',type:'order',tag:'تقرير المحقق',
+  note:['بجانب الحديقة موقع بناء منذ شهر.','غطّت أوراقَ شجيرة الليمون طبقةٌ سميكة من الغبار.','التربة رطبة، والجذور والساق سليمة.','الشجيرة غير ذابلة، لكنها لم تُخرج أوراقًا جديدة ولم تكبر منذ شهر.'],
+  text:'أكمل تقرير المحقق عن شجيرة الليمون: اختر لكل خانة الإجابة المناسبة.',
+  rows:['الجزء الذي تأثر','الوظيفة التي ضعفت','لماذا ضعف النمو؟'],
+  choices:['الجذور','الساق','الأوراق','امتصاص الماء','نقل الماء','صنع الغذاء','الغبار يحجب ضوء الشمس عن الأوراق فيقل الغذاء','التربة ليس فيها ماء كافٍ'],ans:[2,5,6],rowSets:[[0,1,2],[3,4,5],[6,7]],
+  why:'الماء يصل (تربة رطبة، جذور وساق سليمة، ولا ذبول). الغبار على الأوراق يمنع وصول الضوء إليها، فتصنع غذاءً أقل، فيتوقف النمو.',
+  rev:'ابدأ بما هو سليم لتستبعده: هل الماء يصل إلى الشجيرة؟ ثم اسأل: ما الجزء الذي غطاه الغبار؟ وماذا يحتاج هذا الجزء ليعمل؟'}
+];
+const KEY='gd_final_v1';
+let H=JSON.parse(localStorage.getItem(KEY)||'{"attempts":[]}');
+let A,cur=0,t0,timer,order,done=false;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+if(H.attempts.length){const last=H.attempts[H.attempts.length-1];$('#prev').textContent=`محاولتك السابقة: ${AD(last.score)} من ١٠. عدد المحاولات: ${AD(H.attempts.length)}.`;}
+const mmss=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
+
+function begin(){
+ A={};cur=0;done=false;order={};Q.forEach(q=>{order[q.id]=shuffle((q.o||q.choices).map((_,i)=>i));});
+ t0=Date.now();clearInterval(timer);timer=setInterval(tick,1000);tick();
+ show('quiz');render();window.gdSfx&&gdSfx('whoosh');
+}
+function tick(){
+ const used=(Date.now()-t0)/1000|0,left=Math.max(0,LIMIT-used),c=$('#clock');
+ c.textContent=`⏳ ${mmss(left)}`;c.classList.toggle('warn',left<=300&&left>60);c.classList.toggle('late',left<=60);
+ if(left===300&&!c.dataset.w5){c.dataset.w5=1;speak('بقيت خمس دقائق.');}
+ if(left<=0&&!done){finish(true);}
+}
+function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);}
+const answered=q=>{const v=A[q.id];if(v===undefined)return false;if(q.type==='multi')return v.length>0;if(q.type==='order')return v.every(x=>x!==null&&x!==undefined);return true;};
+
+function render(){
+ const q=Q[cur];
+ $('#qnum').textContent=`القضية ${AD(cur+1)} من ${AD(Q.length)}`;
+ $('#barI').style.width=(Q.filter(answered).length/Q.length*100)+'%';
+ $('#dots').innerHTML=Q.map((x,i)=>`<button class="${answered(x)?'ans':''} ${i===cur?'cur':''}" data-i="${i}" aria-label="القضية ${i+1}">${AD(i+1)}</button>`).join('');
+ let h=`<button class="say" aria-label="استمع">🔊</button><span class="qtag">${q.tag}</span><div class="qtext">${q.text}</div>`;
+ if(q.scene)h+=SVG[q.scene];
+ if(q.note)h+=`<div class="note"><ul style="margin:0;padding-right:20px">${q.note.map(n=>`<li>${n}</li>`).join('')}</ul></div>`;
+ if(q.table)h+=`<table class="data">${q.table.map((r,i)=>`<tr>${r.map((c,j)=>i===0||j===0?`<th>${c}</th>`:`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+ if(q.type==='mc'||q.type==='multi'){
+  const v=A[q.id];
+  h+=order[q.id].map(i=>{const pick=q.type==='multi'?(v||[]).includes(i):v===i;return `<button class="opt ${pick?'pick':''}" data-o="${i}">${q.type==='multi'?'<span class="box"></span>':''}${q.o[i]}</button>`;}).join('');
+ } else {
+  const v=A[q.id]||q.rows.map(()=>null);
+  h+=q.rows.map((r,ri)=>`<div class="row"><span class="lab">${r}</span><select data-r="${ri}" class="${v[ri]!==null?'set':''}"><option value="">— اختر —</option>${order[q.id].filter(ci=>!q.rowSets||q.rowSets[ri].includes(ci)).map(ci=>`<option value="${ci}" ${v[ri]===ci?'selected':''}>${q.choices[ci]}</option>`).join('')}</select></div>`).join('');
+ }
+ $('#qcard').innerHTML=h;
+ $('#prevQ').style.visibility=cur?'visible':'hidden';
+ $('#nextQ').style.display=cur<Q.length-1?'':'none';
+ $('#submit').style.display=cur===Q.length-1?'':'none';
+}
+const plain=s=>s.replace(/<[^>]+>/g,'');
+$('#qcard').addEventListener('click',e=>{
+ if(e.target.closest('.say')){const q=Q[cur];speak(plain(q.text)+'. '+(q.note?q.note.join(' '):'')+' '+(q.o?order[q.id].map(i=>q.o[i]).join('. '):''));return;}
+ const b=e.target.closest('.opt');if(!b)return;const q=Q[cur],i=+b.dataset.o;
+ if(q.type==='multi'){const v=A[q.id]=A[q.id]||[];const k=v.indexOf(i);k<0?v.push(i):v.splice(k,1);}else A[q.id]=i;
+ window.gdSfx&&gdSfx('tap');render();
+});
+$('#qcard').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;const q=Q[cur];const v=A[q.id]=A[q.id]||q.rows.map(()=>null);v[+s.dataset.r]=s.value===''?null:+s.value;window.gdSfx&&gdSfx('tap');render();});
+$('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;render();}});
+$('#prevQ').onclick=()=>{if(cur){cur--;render();}};
+$('#nextQ').onclick=()=>{if(cur<Q.length-1){cur++;render();}};
+$('#begin').onclick=begin;
+$('#submit').onclick=()=>{
+ const miss=Q.map((q,i)=>answered(q)?null:AD(i+1)).filter(Boolean);
+ if(miss.length){$('#confirmTxt').textContent=`لم تُجب عن القضايا: ${miss.join('، ')}. القضايا غير المجابة تُحسب خاطئة.`;$('#confirm').classList.add('on');}
+ else finish(false);
+};
+$('#cBack').onclick=()=>{$('#confirm').classList.remove('on');const q=Q.findIndex(q=>!answered(q));if(q>=0){cur=q;render();}};
+$('#cGo').onclick=()=>{$('#confirm').classList.remove('on');finish(false);};
+
+function correct(q){const v=A[q.id];if(v===undefined)return false;
+ if(q.type==='mc')return v===q.a;
+ if(q.type==='multi')return v.length===q.a.length&&q.a.every(x=>v.includes(x));
+ return q.ans.every((x,i)=>v[i]===x);}
+function shown(q){const v=A[q.id];if(v===undefined||(Array.isArray(v)&&!v.length))return '— لم تُجب —';
+ if(q.type==='mc')return q.o[v];if(q.type==='multi')return v.map(i=>q.o[i]).join('، ');
+ return q.rows.map((r,i)=>`${r}: ${v[i]===null?'—':q.choices[v[i]]}`).join(' | ');}
+function key(q){if(q.type==='mc')return q.o[q.a];if(q.type==='multi')return q.a.map(i=>q.o[i]).join('، ');return q.rows.map((r,i)=>`${r}: ${q.choices[q.ans[i]]}`).join(' | ');}
+
+function finish(timeUp){
+ if(done)return;done=true;clearInterval(timer);$('#confirm').classList.remove('on');
+ const secs=Math.min(LIMIT,(Date.now()-t0)/1000|0);
+ const res=Q.map(correct),score=res.filter(Boolean).length,pass=score>=PASS;
+ H.attempts.push({score,pass,secs,timeUp,date:new Date().toISOString().slice(0,10),detail:Object.fromEntries(Q.map((q,i)=>[q.id,res[i]]))});
+ localStorage.setItem(KEY,JSON.stringify(H));window.gdSfx&&gdSfx(pass?'win':'pop');if(!pass&&window.gdMood)gdMood('encourage',0);
+ const fails=H.attempts.filter(x=>!x.pass).length, showKey=pass||fails>=2;
+ const tl=`الوقت المستخدم: <bdi dir="ltr">${mmss(secs)}</bdi> دقيقة من <bdi dir="ltr">20:00</bdi>${timeUp?' • انتهى الوقت فسُلّمت الإجابات تلقائيًا':''} • المحاولة رقم ${AD(H.attempts.length)}`;
+ $('#resTop').innerHTML=pass
+  ?`<img class="badge" src="../assets/art/badge-3.png" alt="شارة المحقق الأخضر"><p class="score">${AD(score)} من ١٠</p><h2>${AD(score*10)}٪ – حققتَ الهدف! أنت «المحقق الأخضر» 🎉</h2><p style="font-size:19px">حللتَ أسباب ضعف نمو النبات في ضوء وظائف أجزائه، بدقة ${AD(score*10)}٪ خلال ٢٠ دقيقة.</p><p class="small">${tl}</p>`
+  :`<div style="font-size:60px">🔎</div><p class="score">${AD(score)} من ١٠</p><h2>${AD(score*10)}٪ – ${score>=6?'اقتربتَ كثيرًا!':'لا بأس، المحقق يتعلّم من كل قضية.'} تحتاج إلى ٨ على الأقل</h2><p style="font-size:19px">${fails>=2?'راجع التصحيح بالأسفل مع معلمك، فهو سيساعدك.':'اتبع إرشاد جُذيْر بالأسفل لكل قضية لم تحلّها، ثم حاول مرة أخرى. لديك محاولة ثانية.'}</p><p class="small">${tl}</p>`;
+ // per-skill profile (helps the teacher and the pupil see which analysis skill needs work)
+ const byS={};Q.forEach((q,i)=>{(byS[q.sk]=byS[q.sk]||[0,0])[1]++;if(res[i])byS[q.sk][0]++;});
+ $('#skills').innerHTML=Object.keys(SK).map(k=>{const [g,n]=byS[k];return `<tr><td>${g===n?'✅':g?'🟡':'🟠'} ${SK[k]}</td><td>${AD(g)} من ${AD(n)}</td></tr>`;}).join('');
+ $('#review').previousElementSibling.textContent=showKey?'🔍 تصحيح القضايا':'🧭 ما تحتاج إلى مراجعته';
+ $('#review').innerHTML=(showKey?'':'<p style="font-size:18px;margin:4px 0 10px">🔎 لن نكشف الإجابات الآن، لتكتشفها بنفسك في المحاولة القادمة. اتبع إرشاد جُذيْر لكل قضية لم تحلّها:</p>')+Q.map((q,i)=>showKey
+  ?`<div class="review ${res[i]?'ok':'no'}"><div class="q">${res[i]?'✅':'🟠'} ${AD(i+1)}. ${q.text}</div><div class="a">إجابتك: ${shown(q)}</div>${res[i]?'':`<div class="a"><b>الإجابة الصحيحة:</b> ${key(q)}</div>`}<div class="why">💡 ${q.why}</div></div>`
+  :`<div class="review ${res[i]?'ok':'no'}"><div class="q">${res[i]?'✅':'🟠'} ${AD(i+1)}. ${q.text}</div>${res[i]?'':`<div class="why">🧭 ${q.rev}</div>`}</div>`).join('');
+ $('#resBtns').innerHTML=pass
+  ?`<a class="btn gold" href="../index.html">🏠 إلى الرئيسية</a> <button class="btn ghost" onclick="print()">🖨️ اطبع النتيجة</button>`
+  :fails>=2
+  ?`<p style="font-size:19px">حاولتَ مرتين، وهذا جهد رائع 👏. راجع التصحيح أعلاه مع معلمك.</p><a class="btn gold" href="../index.html">🏠 الرئيسية</a> <a class="btn ghost" href="../case/index.html">↩ قضية مزرعة البديع</a>`
+  :`<button class="btn gold" id="retry">🔁 حاول مرة أخرى</button> <a class="btn ghost" href="../case/index.html">↩ راجع قضية مزرعة البديع</a>`;
+ const r=$('#retry');if(r)r.onclick=begin;
+ show('result');
+}
+</script>
+</body>
+</html>

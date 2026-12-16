@@ -275,5 +275,11 @@ const pot = (x, y, soil, o) => {
 const label = (x, y, t, fill, size, halo) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Tajawal,Tahoma" font-weight="900" font-size="${size||15}" fill="${fill||'#1d2b22'}" paint-order="stroke" stroke="${halo||'#fff'}" stroke-width="4" stroke-linejoin="round">${t}</text>`;
 const sky = (w, h, sx) => `<rect width="${w}" height="${h}" rx="14" fill="#e3f3ff"/><circle cx="${sx||w-34}" cy="30" r="15" fill="#ffd23f" stroke="#f2a900" stroke-width="2"/><path d="M26 34q9-9 19 0q8-6 15 2q8 0 7 7H18q-5-8 8-9z" fill="#fff"/>`;
 const drop = (x, y, s) => { s = s || 1; return `<path d="M${x} ${y-9*s}C${x+6*s} ${y-2*s} ${x+6*s} ${y+5*s} ${x} ${y+5*s}C${x-6*s} ${y+5*s} ${x-6*s} ${y-2*s} ${x} ${y-9*s}Z" fill="#3aa0ff" stroke="#fff" stroke-width="1.4"/>`; };
-window.GDArt = { leaf, plant, pot, label, sky, drop };
+/* Gemini scene illustrations (assets/art/scenes, 4:3) as the scene background; answer-critical marks stay as vector overlays */
+const SCN = ((document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/[^/]*$/, '') : 'assets/') + 'art/scenes/';
+const photo = (name, h) => `<image href="${SCN}${name}.jpg" x="0" y="${(h-225)/2}" width="300" height="225" preserveAspectRatio="xMidYMid slice"/>`;
+const tag = (x, y, t, fill, size, bg) => { size = size || 15; const w = t.length*size*0.47 + 18, hh = size + 10;
+  return `<rect x="${x-w/2}" y="${y-size-1}" width="${w}" height="${hh}" rx="${hh/2}" fill="${bg||'#fffdf5'}" fill-opacity=".93" stroke="${fill||'#1d2b22'}" stroke-opacity=".35" stroke-width="1.5"/>` + label(x, y+1, t, fill, size, bg||'#fffdf5'); };
+const lead = d => `<path d="${d}" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" opacity=".85"/><path d="${d}" stroke="#9b7400" stroke-width="2" fill="none" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+window.GDArt = { leaf, plant, pot, label, sky, drop, photo, tag, lead };
 })();

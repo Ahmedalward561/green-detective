@@ -96,6 +96,15 @@ details.teacher ul{font-size:17px;line-height:2}
   <a class="btn gold" href="case/index.html">ابدأ القضية ←</a>
  </div>
 
+ <h2 class="sec"><span class="n">٤</span> التقييم النهائي</h2>
+ <div class="card case">
+  <div class="ic"><span class="jzslot" data-jz="master"></span></div>
+  <div class="t"><h3>🏆 تقييم المحقق الأخضر</h3>
+   <p>عشر قضايا جديدة: رسم بياني، وجداول، وصور، وملاحظات. حلّل الأدلة واكشف سبب ضعف النمو خلال ٢٠ دقيقة.</p>
+   <span class="lock" id="finalNote">🔒 ننصحك أن تُنهي قضية مزرعة البديع أولًا. النجاح: ٨ من ١٠ (٨٠٪).</span></div>
+  <a class="btn gold" href="final/index.html">ابدأ التقييم ←</a>
+ </div>
+
  <details class="teacher card">
   <summary>🧑‍🏫 للمعلم: كل الروابط وإعادة التقدم</summary>
   <ul>
@@ -103,6 +112,7 @@ details.teacher ul{font-size:17px;line-height:2}
    <li>المسار المتوسط: <a href="evidence/index.html">حقيبة الأدلة (دفتر الأدلة)</a> • <a href="https://mywebar.com/p/Project_4_353kmru5i7" target="_blank" rel="noopener">تجربة MyWebAR</a> • <a href="evidence/assessment.html">تقييمه</a></li>
    <li>المسار المرتفع: <a href="journey/index.html">رحلة تحت التربة (360°)</a> • <a href="journey/assessment.html">تقييمه</a></li>
    <li>النشاط الرئيس: <a href="case/index.html">قضية مزرعة البديع</a> • <a href="case/cards.html">بطاقات القضايا للطباعة</a></li>
+   <li>التقييم النهائي للهدف: <a href="final/index.html">تقييم المحقق الأخضر (١٠ قضايا • ٢٠ دقيقة • ٨٠٪)</a></li>
   </ul>
   <p class="small">🔐 لا يجمع الموقع أي بيانات شخصية. التقدم يُحفظ في هذا الجهاز فقط، ويمكن مسحه قبل أن يستخدمه تلميذ آخر.</p>
   <button class="btn ghost" id="reset">🧹 مسح تقدم هذا الجهاز</button>
@@ -139,6 +149,8 @@ function render(){
    <div class="acts"><a class="btn" href="${p.href}">ابدأ ←</a><a class="btn ghost" href="${p.assess}">📝 التقييم</a></div></div>`;}).join('');
  const any=PATHS.some(p=>passed(p.key));
  $('#caseNote').innerHTML=any?'✅ نجحت في تقييم مسارك. أنت جاهز للقضية!':'🔒 ننصحك أن تنجح أولًا في تقييم مسارك (٨ من ١٠).';
+ const fin=(get('gd_final_v1')||{}).attempts||[],fl=fin[fin.length-1];
+ if(fl)$('#finalNote').innerHTML=fin.some(a=>a.pass)?'✅ نجحت في التقييم النهائي. أنت «المحقق الأخضر»!':`آخر محاولة: ${String(fl.score).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])} من ١٠. تحتاج إلى ٨ للنجاح.`;
  if(hub.score!==undefined&&$('#score').value==='')$('#score').value=hub.score;
 }
 $('#go').onclick=()=>{

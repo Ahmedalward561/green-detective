@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المحقق جُذير - أسرار النباتات وأجزائها</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Tajawal & Baloo Bhaijaan 2 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d'
+            },
+            gold: {
+              100: '#fef3c7',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309'
+            },
+            parchment: '#fcfdf7'
+          },
+          fontFamily: {
+            display: ['"Baloo Bhaijaan 2"', 'Tajawal', 'sans-serif'],
+            body: ['Tajawal', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #eef7ee;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(34, 197, 94, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 82% 85%, rgba(22, 163, 74, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 18% 82%, rgba(245, 158, 11, 0.10) 0%, transparent 40%);
+      background-attachment: fixed;
+    }
+
+    .font-display {
+      font-family: 'Baloo Bhaijaan 2', 'Tajawal', sans-serif;
+    }
+
+    .chat-scroll::-webkit-scrollbar {
+      width: 7px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+      background: #f0fdf4;
+      border-radius: 999px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: #86efac;
+      border-radius: 999px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb:hover {
+      background: #16a34a;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(1.5deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .typing-dot {
+      animation: pulseDot 1.4s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    .speaking-pulse {
+      animation: pulseRing 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
+      70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col">
+
+  <!-- Main Container -->
+  <div class="w-full max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-5 flex-1 flex flex-col gap-4">
+
+    <!-- Header Banner -->
+    <header class="bg-gradient-to-l from-forest-900 via-forest-800 to-forest-700 text-white rounded-3xl shadow-xl border-2 border-gold-400/50 p-4 sm:p-5 relative overflow-hidden">
+      <div class="absolute -left-10 -top-10 w-40 h-40 bg-gold-400/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute right-20 -bottom-12 w-48 h-48 bg-forest-500/20 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <!-- Brand & Inline SVG Avatar -->
+        <div class="flex items-center gap-3.5 sm:gap-4 w-full sm:w-auto">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 bg-parchment rounded-2xl p-1.5 shadow-lg border-2 border-gold-400 flex-shrink-0 animate-float">
+            <svg viewBox="0 0 128 128" class="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg" aria-label="المحقق جُذير">
+              <defs>
+                <radialGradient id="hdrJgBg" cx="50%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#fefce8"/>
+                  <stop offset="65%" stop-color="#dcfce7"/>
+                  <stop offset="100%" stop-color="#bbf7d0"/>
+                </radialGradient>
+                <linearGradient id="hdrJgGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fde047"/>
+                  <stop offset="50%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+                <linearGradient id="hdrJgHat" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#22c55e"/>
+                  <stop offset="100%" stop-color="#14532d"/>
+                </linearGradient>
+                <linearGradient id="hdrJgRoot" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f5d0a9"/>
+                  <stop offset="55%" stop-color="#d4a373"/>
+                  <stop offset="100%" stop-color="#9a5b25"/>
+                </linearGradient>
+                <radialGradient id="hdrJgLens" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.55"/>
+                </radialGradient>
+              </defs>
+              <circle cx="64" cy="64" r="59" fill="url(#hdrJgBg)" stroke="url(#hdrJgGold)" stroke-width="3.5"/>
+              <ellipse cx="64" cy="107" rx="22" ry="5" fill="#14532d" opacity="0.14"/>
+              <path d="M41 75 C32 76 28 81 26 86 M40 83 C32 87 30 92 29 96" stroke="#9a5b25" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <path d="M85 73 C94 75 98 80 100 85 M84 82 C92 86 95 91 96 95" stroke="#9a5b25" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <path d="M51 94 C45 100 42 104 40 107 M75 94 C81 100 84 104 86 107" stroke="#9a5b25" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+              <path d="M40 48 C40 36 86 36 86 48 C90 71 80 92 68 103 C65 106 61 106 58 103 C46 92 36 71 40 48 Z" fill="url(#hdrJgRoot)" stroke="#7c471b" stroke-width="3"/>
+              <ellipse cx="56" cy="80" rx="8" ry="12" fill="#fde68a" opacity="0.28"/>
+              <path d="M42 42 C30 28 19 31 23 41 C27 47 37 46 42 42 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+              <path d="M84 42 C96 28 107 31 103 41 C99 47 89 46 84 42 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+              <ellipse cx="53" cy="63" rx="6.2" ry="7" fill="#ffffff" stroke="#5c3310" stroke-width="1.5"/>
+              <ellipse cx="73" cy="63" rx="6.2" ry="7" fill="#ffffff" stroke="#5c3310" stroke-width="1.5"/>
+              <circle cx="54" cy="64" r="4" fill="#1e293b"/>
+              <circle cx="72" cy="64" r="4" fill="#1e293b"/>
+              <circle cx="55.5" cy="62" r="1.7" fill="#ffffff"/>
+              <circle cx="73.5" cy="62" r="1.7" fill="#ffffff"/>
+              <ellipse cx="44.5" cy="72" rx="5" ry="2.8" fill="#fb7185" opacity="0.45"/>
+              <ellipse cx="81.5" cy="72" rx="5" ry="2.8" fill="#fb7185" opacity="0.45"/>
+              <path d="M55 74 Q63 82 71 74" stroke="#5c3310" stroke-width="3" stroke-linecap="round" fill="none"/>
+              <path d="M29 47 Q63 32 97 47 L93 52 Q63 40 33 52 Z" fill="#0f4c28" stroke="#082f1a" stroke-width="2"/>
+              <path d="M35 45 Q63 10 91 45 Z" fill="url(#hdrJgHat)" stroke="#0f4c28" stroke-width="2.5"/>
+              <path d="M34 43 Q63 31 92 43" stroke="url(#hdrJgGold)" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+              <circle cx="63" cy="24" r="4.5" fill="url(#hdrJgGold)" stroke="#92400e" stroke-width="1.8"/>
+              <circle cx="63" cy="36.5" r="3" fill="#fde68a" opacity="0.9"/>
+              <g transform="translate(80, 62) rotate(-20)">
+                <line x1="13" y1="20" x2="25" y2="39" stroke="url(#hdrJgGold)" stroke-width="6.5" stroke-linecap="round"/>
+                <circle cx="9" cy="11" r="13.5" fill="url(#hdrJgLens)" stroke="url(#hdrJgGold)" stroke-width="4"/>
+                <path d="M2 8 Q6 2 12 4" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <circle cx="15" cy="16" r="1.8" fill="#ffffff" opacity="0.85"/>
+              </g>
+            </svg>
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-1.5 bg-gold-500/20 border border-gold-300/40 text-gold-100 text-xs font-bold px-2.5 py-0.5 rounded-full mb-1">
+              <span>🔍</span>
+              <span>مختبر الصف الثالث الابتدائي</span>
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+              المحقق <span class="text-gold-300">جُذير</span>
+            </h1>
+            <p class="text-forest-100 text-xs sm:text-sm font-medium">
+              رحلة ممتعة لاكتشاف أسرار «النباتات وأجزاؤها» وتحليل الأدلة!
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button
+            id="toggleClueBagBtn"
+            type="button"
+            class="lg:hidden flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/25 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition active:scale-95"
+          >
+            <span>🎒</span>
+            <span>حقيبة الأدلة</span>
+          </button>
+
+          <button
+            id="globalStopAudioBtn"
+            type="button"
+            class="hidden items-center gap-1.5 bg-gold-500 hover:bg-gold-600 text-forest-900 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold shadow-md transition active:scale-95"
+          >
+            <span>⏹️</span>
+            <span>إيقاف الصوت</span>
+          </button>
+
+          <button
+            id="clearChatBtn"
+            type="button"
+            class="flex items-center gap-1.5 bg-gold-400 hover:bg-gold-300 text-forest-900 px-3.5 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold shadow-md transition active:scale-95"
+            title="بدء تحقيق جديد"
+          >
+            <span>🧹</span>
+            <span>تحقيق جديد</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
+
+      <!-- Sidebar: حقيبة أدلة جُذير -->
+      <aside id="clueBagPanel" class="hidden lg:flex lg:col-span-4 xl:col-span-3 flex-col gap-3">
+        <div class="bg-parchment rounded-3xl shadow-md border-2 border-forest-200 p-4 sm:p-5 flex-1 flex flex-col">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b-2 border-dashed border-forest-200">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">🎒</span>
+              <div>
+                <h2 class="font-display text-lg font-bold text-forest-900 leading-none">حقيبة أدلة جُذير</h2>
+                <p class="text-[11px] text-forest-700 font-medium mt-0.5">أسرار يمكنك التحقيق فيها معي</p>
+              </div>
+            </div>
+            <button id="closeClueBagBtn" type="button" class="lg:hidden text-slate-400 hover:text-slate-600 p-1 rounded-lg">✕</button>
+          </div>
+
+          <ul class="space-y-2.5 text-sm flex-1 overflow-y-auto pr-0.5">
+            <li class="clue-item group bg-gradient-to-l from-forest-50 to-white hover:from-forest-100 hover:to-forest-50 border border-forest-200/90 hover:border-forest-400 rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer transition shadow-sm" data-prompt="ما هي أجزاء النبات الرئيسية وما وظيفة كل جزء؟">
+              <div class="w-11 h-11 rounded-xl bg-white border border-forest-100 shadow-sm flex items-center justify-center flex-shrink-0 p-1 group-hover:scale-105 transition">
+                <svg viewBox="0 0 48 48" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                  <ellipse cx="24" cy="34" rx="14" ry="4" fill="#d97706" opacity="0.2"/>
+                  <path d="M24 34 C24 38 19 41 16 44 M24 34 C24 39 24 42 24 45 M24 34 C24 38 29 41 32 44" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                  <rect x="22" y="16" width="4" height="19" rx="2" fill="#16a34a"/>
+                  <path d="M24 22 C15 22 10 16 11 11 C17 11 23 15 24 22 Z" fill="#22c55e" stroke="#15803d" stroke-width="1.2"/>
+                  <path d="M24 19 C33 19 38 13 37 8 C31 8 25 12 24 19 Z" fill="#4ade80" stroke="#15803d" stroke-width="1.2"/>
+                  <path d="M24 12 C21 7 24 3 24 3 C24 3 27 7 24 12 Z" fill="#86efac"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-forest-900 text-xs sm:text-sm">أجزاء النبات ووظائفها</h3>
+                <p class="text-[11px] text-slate-600">الجذور، الساق، والأوراق</p>
+              </div>
+            </li>
+
+            <li class="clue-item group bg-gradient-to-l from-sky-50/70 to-white hover:from-forest-100 hover:to-forest-50 border border-forest-200/90 hover:border-forest-400 rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer transition shadow-sm" data-prompt="ما هي الشعيرات الجذرية وكيف تمتص الماء والأملاح المعدنية؟">
+              <div class="w-11 h-11 rounded-xl bg-white border border-sky-100 shadow-sm flex items-center justify-center flex-shrink-0 p-1 group-hover:scale-105 transition">
+                <svg viewBox="0 0 48 48" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M24 6 C24 6 12 21 12 30 C12 37 17.5 42 24 42 C30.5 42 36 37 36 30 C36 21 24 6 24 6 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.6"/>
+                  <path d="M18 27 C18 31 20 35 23 36" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.8"/>
+                  <path d="M24 16 C22 22 21 26 17 29 M24 20 C27 24 28 28 31 30" stroke="#92400e" stroke-width="2" stroke-linecap="round" fill="none"/>
+                  <circle cx="35" cy="14" r="3" fill="#7dd3fc"/>
+                  <circle cx="13" cy="16" r="2.2" fill="#bae6fd"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-forest-900 text-xs sm:text-sm">الشعيرات الجذرية والامتصاص</h3>
+                <p class="text-[11px] text-slate-600">امتصاص الماء والأملاح المعدنية</p>
+              </div>
+            </li>
+
+            <li class="clue-item group bg-gradient-to-l from-forest-50 to-white hover:from-forest-100 hover:to-forest-50 border border-forest-200/90 hover:border-forest-400 rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer transition shadow-sm" data-prompt="كيف تنقل الساق الماء والغذاء؟">
+              <div class="w-11 h-11 rounded-xl bg-white border border-forest-100 shadow-sm flex items-center justify-center flex-shrink-0 p-1 group-hover:scale-105 transition">
+                <svg viewBox="0 0 48 48" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="19" y="8" width="10" height="32" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+                  <path d="M22 33 V15 M22 15 L18 19 M22 15 L26 19" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  <path d="M27 16 V33 M27 33 L24 29 M27 33 L30 29" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  <path d="M19 23 C13 22 9 18 10 14 C14 14 18 17 19 23 Z" fill="#22c55e"/>
+                  <path d="M29 19 C35 18 39 14 38 10 C34 10 30 13 29 19 Z" fill="#4ade80"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-forest-900 text-xs sm:text-sm">نقل الماء والغذاء</h3>
+                <p class="text-[11px] text-slate-600">كيف تتحرك المواد داخل النبات</p>
+              </div>
+            </li>
+
+            <li class="clue-item group bg-gradient-to-l from-amber-50/70 to-white hover:from-forest-100 hover:to-forest-50 border border-forest-200/90 hover:border-forest-400 rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer transition shadow-sm" data-prompt="كيف تصنع الأوراق الغذاء وماذا تحتاج؟">
+              <div class="w-11 h-11 rounded-xl bg-white border border-amber-100 shadow-sm flex items-center justify-center flex-shrink-0 p-1 group-hover:scale-105 transition">
+                <svg viewBox="0 0 48 48" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="33" cy="14" r="7" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5"/>
+                  <path d="M33 3 V5 M33 23 V25 M22 14 H24 M42 14 H44 M25 6 L27 8 M39 20 L41 22 M41 6 L39 8" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M10 38 C10 24 22 16 32 16 C32 28 24 38 10 38 Z" fill="#22c55e" stroke="#15803d" stroke-width="1.6"/>
+                  <path d="M12 36 C18 30 24 24 30 18" stroke="#dcfce7" stroke-width="2" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-forest-900 text-xs sm:text-sm">مطبخ الورقة واحتياجاتها</h3>
+                <p class="text-[11px] text-slate-600">الماء والهواء وضوء الشمس</p>
+              </div>
+            </li>
+
+            <li class="clue-item group bg-gradient-to-l from-amber-50 to-white hover:from-amber-100 hover:to-amber-50 border border-gold-300/80 hover:border-gold-500 rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer transition shadow-sm" data-prompt="لماذا تذبل النبتة ويضعف نموها؟">
+              <div class="w-11 h-11 rounded-xl bg-white border border-amber-200 shadow-sm flex items-center justify-center flex-shrink-0 p-1 group-hover:scale-105 transition">
+                <svg viewBox="0 0 48 48" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M16 32 L18 42 H30 L32 32 Z" fill="#d97706" stroke="#b45309" stroke-width="1.5"/>
+                  <rect x="14" y="29" width="20" height="4" rx="2" fill="#f59e0b"/>
+                  <path d="M24 29 C24 20 20 15 14 15" stroke="#16a34a" stroke-width="3" stroke-linecap="round" fill="none"/>
+                  <path d="M14 15 C9 15 6 19 8 23 C12 22 15 19 14 15 Z" fill="#84cc16" stroke="#4d7c0f" stroke-width="1.2"/>
+                  <path d="M24 29 C26 21 31 16 36 18" stroke="#65a30d" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                  <path d="M36 18 C39 20 40 25 36 27 C34 24 34 20 36 18 Z" fill="#a3e635" stroke="#65a30d" stroke-width="1.2"/>
+                  <circle cx="35" cy="11" r="5" fill="#e0f2fe" stroke="#f59e0b" stroke-width="2"/>
+                  <line x1="39" y1="15" x2="43" y2="19" stroke="#b45309" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-gold-700 text-xs sm:text-sm">لغز ذبول النبات وضعفه</h3>
+                <p class="text-[11px] text-slate-600">الري الزائد، نقص الماء والضوء</p>
+              </div>
+            </li>
+
+            <li class="clue-item group bg-gradient-to-l from-amber-50 to-white hover:from-amber-100 hover:to-amber-50 border border-gold-300/80 hover:border-gold-500 rounded-2xl p-2.5 flex items-center gap-3 cursor-pointer transition shadow-sm" data-prompt="ماذا يحدث إذا تضررت الجذور أو الساق أو الأوراق في النبات؟">
+              <div class="w-11 h-11 rounded-xl bg-white border border-amber-200 shadow-sm flex items-center justify-center flex-shrink-0 p-1 group-hover:scale-105 transition">
+                <svg viewBox="0 0 48 48" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="8" y="10" width="22" height="28" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+                  <path d="M13 18 H25 M13 24 H23 M13 30 H19" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="31" cy="28" r="8" fill="#e0f2fe" fill-opacity="0.9" stroke="#15803d" stroke-width="2.4"/>
+                  <line x1="37" y1="34" x2="43" y2="40" stroke="#14532d" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M27 25 Q30 22 33 24" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-gold-700 text-xs sm:text-sm">أثر تضرر أجزاء النبات</h3>
+                <p class="text-[11px] text-slate-600">ربط الأسباب بالنتائج</p>
+              </div>
+            </li>
+          </ul>
+
+          <div class="mt-4 bg-gradient-to-l from-gold-100 to-forest-50 border border-gold-300 rounded-2xl p-3 text-xs text-forest-900">
+            <div class="font-bold flex items-center gap-1.5 mb-1">
+              <span>💡</span>
+              <span>نصيحة جُذير:</span>
+            </div>
+            <p class="leading-relaxed text-slate-700">
+              اضغط على زر <strong>«استمع»</strong> أسفل رسائلي للاستماع إلى الشرح بصوت واضح!
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Chat Area -->
+      <main class="lg:col-span-8 xl:col-span-9 bg-parchment rounded-3xl shadow-md border-2 border-forest-200 flex flex-col overflow-hidden min-h-[62vh] lg:h-[calc(100vh-155px)]">
+
+        <!-- Messages Feed -->
+        <div id="chatMessages" class="chat-scroll flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+          <!-- Messages rendered dynamically -->
+        </div>
+
+        <!-- Typing Indicator -->
+        <div id="typingIndicator" class="hidden px-4 sm:px-5 pb-2">
+          <div class="inline-flex items-center gap-2.5 bg-forest-50 border border-forest-200 text-forest-800 px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-sm text-xs sm:text-sm font-bold">
+            <span class="text-lg">🔍</span>
+            <span>جُذير يجهّز الإجابة...</span>
+            <span class="inline-flex items-center gap-1 mr-1">
+              <span class="w-1.5 h-1.5 bg-gold-500 rounded-full typing-dot"></span>
+              <span class="w-1.5 h-1.5 bg-forest-600 rounded-full typing-dot"></span>
+              <span class="w-1.5 h-1.5 bg-gold-500 rounded-full typing-dot"></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Quick Prompts & Input Area -->
+        <div class="bg-white/90 border-t-2 border-forest-100 p-3 sm:p-4 space-y-3">
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <span class="text-xs font-bold text-forest-700 whitespace-nowrap flex items-center gap-1">
+              <span>⚡</span> أسئلة سريعة:
+            </span>
+            <button type="button" class="quick-prompt whitespace-nowrap bg-forest-50 hover:bg-forest-100 active:scale-95 text-forest-800 border border-forest-200 rounded-full px-3.5 py-1.5 text-xs font-bold transition">
+              ما وظيفة الجذور؟
+            </button>
+            <button type="button" class="quick-prompt whitespace-nowrap bg-forest-50 hover:bg-forest-100 active:scale-95 text-forest-800 border border-forest-200 rounded-full px-3.5 py-1.5 text-xs font-bold transition">
+              لماذا تذبل النبتة؟
+            </button>
+            <button type="button" class="quick-prompt whitespace-nowrap bg-forest-50 hover:bg-forest-100 active:scale-95 text-forest-800 border border-forest-200 rounded-full px-3.5 py-1.5 text-xs font-bold transition">
+              كيف تصنع الورقة الغذاء؟
+            </button>
+            <button type="button" class="quick-prompt whitespace-nowrap bg-amber-50 hover:bg-amber-100 active:scale-95 text-gold-700 border border-gold-300 rounded-full px-3.5 py-1.5 text-xs font-bold transition">
+              ماذا يحدث لو سقينا النبتة أكثر من اللازم؟
+            </button>
+          </div>
+
+          <form id="chatForm" class="flex items-center gap-2 sm:gap-3">
+            <input
+              id="userInput"
+              type="text"
+              autocomplete="off"
+              placeholder="اكتب سؤالك أو ملاحظتك للمحقق جُذير هنا..."
+              class="flex-1 bg-forest-50/70 focus:bg-white text-slate-800 placeholder-slate-400 border-2 border-forest-200 focus:border-gold-400 focus:ring-4 focus:ring-gold-100 rounded-2xl px-4 py-3 text-sm sm:text-base outline-none transition"
+            />
+            <button
+              id="sendBtn"
+              type="submit"
+              class="bg-gradient-to-l from-forest-700 to-forest-600 hover:from-forest-800 hover:to-forest-700 active:scale-95 text-white font-display font-bold px-5 sm:px-6 py-3 rounded-2xl shadow-md border border-gold-400/50 flex items-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <span class="hidden sm:inline">أرسل</span>
+              <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-forest-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-parchment rounded-3xl shadow-2xl border-2 border-gold-400 max-w-sm w-full p-6 text-center msg-pop">
+      <div class="w-16 h-16 bg-gold-100 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl border border-gold-300">
+        🧹
+      </div>
+      <h3 class="font-display text-xl font-bold text-forest-900 mb-2">هل تريد بدء تحقيق جديد؟</h3>
+      <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+        سيتم مسح الرسائل الحالية لتبدأ محادثة جديدة مع جُذير حول درس «النباتات وأجزاؤها».
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="cancelClearBtn" type="button" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-2xl transition">
+          تراجع
+        </button>
+        <button id="confirmClearBtn" type="button" class="flex-1 bg-forest-700 hover:bg-forest-800 text-white font-bold py-2.5 rounded-2xl shadow transition">
+          نعم، لنبدأ!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const OUT_OF_SCOPE_MSG = 'عذرًا يا صديقي المحقق! أستطيع مساعدتك فقط في اكتشاف أسرار النباتات وأجزائها وأسباب ضعف نموها.';
+
+      const WELCOME_MESSAGE = 'أهلاً بك يا صديقي! 🌱🔍\nأنا **المحقق جُذير**، مساعدك في درس **«النباتات وأجزاؤها»**.\nاكتب لي أي سؤال عن الجذور أو الساق أو الأوراق أو أسباب ذبول النبات، أو اضغط على أحد الأسئلة السريعة بالأسفل وسأجيبك مباشرة وبأسلوب بسيط!';
+
+      // Small SVG avatar for bot chat bubbles
+      const BOT_AVATAR_HTML =
+        '<svg viewBox="0 0 128 128" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">' +
+        '<circle cx="64" cy="64" r="59" fill="#dcfce7" stroke="#f59e0b" stroke-width="5"/>' +
+        '<path d="M40 48 C40 36 86 36 86 48 C90 71 80 92 68 103 C65 106 61 106 58 103 C46 92 36 71 40 48 Z" fill="#d4a373" stroke="#7c471b" stroke-width="3.5"/>' +
+        '<path d="M42 42 C30 28 19 31 23 41 C27 47 37 46 42 42 Z" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/>' +
+        '<path d="M84 42 C96 28 107 31 103 41 C99 47 89 46 84 42 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>' +
+        '<circle cx="53" cy="64" r="5" fill="#1e293b"/>' +
+        '<circle cx="73" cy="64" r="5" fill="#1e293b"/>' +
+        '<path d="M55 75 Q63 83 71 75" stroke="#5c3310" stroke-width="3.5" stroke-linecap="round" fill="none"/>' +
+        '<path d="M32 45 Q63 14 94 45 Z" fill="#15803d" stroke="#082f1a" stroke-width="3"/>' +
+        '<path d="M34 43 Q63 31 92 43" stroke="#f59e0b" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+        '</svg>';
+
+      // Small SVG avatar for student chat bubbles
+      const STUDENT_AVATAR_HTML =
+        '<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">' +
+        '<circle cx="32" cy="32" r="30" fill="#fbbf24" stroke="#ffffff" stroke-width="2.5"/>' +
+        '<path d="M16 56 C18 45 24 41 32 41 C40 41 46 45 48 56 Z" fill="#15803d"/>' +
+        '<circle cx="32" cy="29" r="13" fill="#fed7aa" stroke="#c2410c" stroke-width="1.5"/>' +
+        '<circle cx="27.5" cy="29.5" r="2.2" fill="#1e293b"/>' +
+        '<circle cx="36.5" cy="29.5" r="2.2" fill="#1e293b"/>' +
+        '<path d="M27.5 34.5 Q32 38.5 36.5 34.5" stroke="#9a3412" stroke-width="2" stroke-linecap="round" fill="none"/>' +
+        '<path d="M22 20 Q32 10 42 20" stroke="#166534" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+        '</svg>';
+
+      // DOM elements
+      const chatMessages = document.getElementById('chatMessages');
+      const chatForm = document.getElementById('chatForm');
+      const userInput = document.getElementById('userInput');
+      const sendBtn = document.getElementById('sendBtn');
+      const typingIndicator = document.getElementById('typingIndicator');
+      const clearChatBtn = document.getElementById('clearChatBtn');
+      const confirmModal = document.getElementById('confirmModal');
+      const cancelClearBtn = document.getElementById('cancelClearBtn');
+      const confirmClearBtn = document.getElementById('confirmClearBtn');
+      const toggleClueBagBtn = document.getElementById('toggleClueBagBtn');
+      const closeClueBagBtn = document.getElementById('closeClueBagBtn');
+      const clueBagPanel = document.getElementById('clueBagPanel');
+      const globalStopAudioBtn = document.getElementById('globalStopAudioBtn');
+
+      // Application state
+      let chatHistory = [];
+      let isLoading = false;
+      let activeSpeakBtn = null;
+
+      // Safe HTML escaping and simple Markdown bold/italic/newline rendering
+      function formatText(raw) {
+        const escaped = String(raw || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+        return escaped
+          .replace(/\*\*(.*?)\*\*/g, '<strong class="text-forest-900 font-extrabold">$1</strong>')
+          .replace(/\*(.*?)\*/g, '<em class="text-forest-800">$1</em>')
+          .replace(/\n/g, '<br/>');
+      }
+
+      // Strip markdown/emojis for cleaner TTS playback
+      function cleanForSpeech(text) {
+        return String(text || '')
+          .replace(/\*\*/g, '')
+          .replace(/\*/g, '')
+          .replace(/[#_`]/g, '')
+          .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      // Web Speech API handlers
+      function stopSpeech() {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        if (activeSpeakBtn) {
+          activeSpeakBtn.classList.remove('speaking-pulse', 'bg-gold-400', 'text-forest-900');
+          activeSpeakBtn.innerHTML = '<span>🔊</span><span>استمع</span>';
+          activeSpeakBtn = null;
+        }
+        globalStopAudioBtn.classList.add('hidden');
+        globalStopAudioBtn.classList.remove('flex');
+      }
+
+      function speakText(text, btn) {
+        if (!('speechSynthesis' in window)) {
+          return;
+        }
+        if (activeSpeakBtn === btn) {
+          stopSpeech();
+          return;
+        }
+        stopSpeech();
+
+        const utterance = new SpeechSynthesisUtterance(cleanForSpeech(text));
+        utterance.lang = 'ar-SA';
+        utterance.rate = 0.95;
+        utterance.pitch = 1.05;
+
+        const voices = window.speechSynthesis.getVoices();
+        const arabicVoice = voices.find(function (v) { return v.lang && v.lang.startsWith('ar'); });
+        if (arabicVoice) {
+          utterance.voice = arabicVoice;
+        }
+
+        activeSpeakBtn = btn;
+        btn.classList.add('speaking-pulse', 'bg-gold-400', 'text-forest-900');
+        btn.innerHTML = '<span>⏹️</span><span>إيقاف</span>';
+        globalStopAudioBtn.classList.remove('hidden');
+        globalStopAudioBtn.classList.add('flex');
+
+        utterance.onend = stopSpeech;
+        utterance.onerror = stopSpeech;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      globalStopAudioBtn.addEventListener('click', stopSpeech);
+
+      // Append message bubble to chat feed
+      function appendMessage(role, text) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'msg-pop flex items-start gap-2.5 sm:gap-3 ' + (role === 'user' ? 'flex-row-reverse' : '');
+
+        const avatar = document.createElement('div');
+        avatar.className = 'w-9 h-9 sm:w-11 sm:h-11 rounded-2xl flex-shrink-0 overflow-hidden shadow-sm border-2 ' +
+          (role === 'user' ? 'border-gold-400 bg-gold-100 p-0.5' : 'border-forest-300 bg-parchment p-0.5');
+        avatar.innerHTML = role === 'user' ? STUDENT_AVATAR_HTML : BOT_AVATAR_HTML;
+
+        const bubbleGroup = document.createElement('div');
+        bubbleGroup.className = 'flex flex-col gap-1 max-w-[82%] sm:max-w-[75%] ' + (role === 'user' ? 'items-end' : 'items-start');
+
+        if (role === 'bot') {
+          const senderName = document.createElement('span');
+          senderName.className = 'text-xs font-extrabold text-forest-800 mr-1';
+          senderName.textContent = 'المحقق جُذير';
+          bubbleGroup.appendChild(senderName);
+        }
+
+        const bubble = document.createElement('div');
+        if (role === 'user') {
+          bubble.className = 'bg-gradient-to-l from-forest-700 to-forest-600 text-white rounded-3xl rounded-tl-md px-4 py-3 text-sm sm:text-base shadow-sm leading-relaxed';
+        } else {
+          bubble.className = 'bg-white text-slate-800 border-2 border-forest-200 rounded-3xl rounded-tr-md px-4 py-3 text-sm sm:text-base shadow-sm leading-relaxed';
+        }
+        bubble.innerHTML = formatText(text);
+        bubbleGroup.appendChild(bubble);
+
+        if (role === 'bot') {
+          const listenBtn = document.createElement('button');
+          listenBtn.type = 'button';
+          listenBtn.className = 'inline-flex items-center gap-1.5 text-xs font-bold bg-forest-50 hover:bg-gold-100 text-forest-800 border border-forest-200 rounded-full px-3 py-1 transition active:scale-95';
+          listenBtn.innerHTML = '<span>🔊</span><span>استمع</span>';
+          listenBtn.addEventListener('click', function () {
+            speakText(text, listenBtn);
+          });
+          bubbleGroup.appendChild(listenBtn);
+        }
+
+        wrapper.appendChild(avatar);
+        wrapper.appendChild(bubbleGroup);
+        chatMessages.appendChild(wrapper);
+        chatMessages.scrollTo({ top: chatMessages.scrollHeight, behavior: 'smooth' });
+      }
+
+      // ردود جُذير المحلية (لا تُرسَل أسئلة التلاميذ إلى أي جهة خارجية)
+      function normalizeArabic(s) {
+        return String(s || '')
+          .replace(/[ً-ْـ]/g, '')
+          .replace(/[أإآ]/g, 'ا')
+          .replace(/ى/g, 'ي')
+          .replace(/ة/g, 'ه')
+          .replace(/[؟?!.,،؛:«»"']/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      const RULES = [
+        { re: /^(مرحبا|اهلا|السلام|هلا|صباح|مساء|هاي)/, a: 'أهلاً بك يا صديقي المحقق! 🌱\nأنا **جُذير**، اسألني عن **الجذور** أو **الساق** أو **الأوراق** أو عن **سبب ذبول النبات**، وسأجيبك مباشرة.' },
+        { re: /شكرا|مشكور|يعطيك العافيه/, a: 'العفو يا صديقي! 🌿 سعيد بمساعدتك. إذا عندك سؤال آخر عن النباتات فأنا هنا.' },
+        { re: /من انت|ما اسمك|مين انت/, a: 'أنا **المحقق جُذير** 🔍، جذرٌ صغير يحب اكتشاف أسرار النباتات! أساعدك في درس **«النباتات وأجزاؤها»**.' },
+        { re: /تضرر|مكسور|انكسر|كسر|قطع|مقطوع|جرح|حشرات|دود|اكلت/, a: 'عندما يتضرر جزء من النبات يضعف نموه، لأن كل جزء له وظيفة:\n- **تضرر الجذور:** يقل امتصاص الماء والأملاح المعدنية، فتذبل النبتة.\n- **تضرر الساق:** يتعطل نقل الماء إلى الأوراق ونقل الغذاء إلى باقي النبات.\n- **تضرر الأوراق:** يقل صنع الغذاء، فيبطؤ نمو النبتة.\n\n*مثال:* إذا انكسرت الساق، لا يصل الماء إلى الأوراق حتى لو كانت التربة رطبة.' },
+        { re: /اجزاء|اقسام|مكونات النبات|وظيفه كل جزء/, a: 'أجزاء النبات الرئيسية ثلاثة:\n\n1. **الجذور:** تثبّت النبات في التربة وتمتص الماء والأملاح المعدنية.\n2. **الساق:** تحمل الأوراق وتنقل الماء والأملاح والغذاء بين أجزاء النبات.\n3. **الأوراق:** تصنع الغذاء للنبات باستخدام الماء والهواء وضوء الشمس.\n\n*مثال:* الجذور مثل المصاصة، والساق مثل الطريق، والأوراق مثل المطبخ!' },
+        { re: /ري زائد|اكثر من اللازم|ماء كثير|كثير من الماء|كثير ماء|اغرق|غرق|رطبه جدا|مبلله|متعفن|عفن|بركه|سقينا كثير|نسقي كثير/, a: 'عندما نسقي النبتة **أكثر من اللازم**، تمتلئ التربة بالماء فيقل **الهواء** حول الجذور، فتضعف الجذور وقد تتعفن ولا تستطيع امتصاص الماء جيدًا، فتذبل الأوراق أو تصفرّ رغم أن التربة مبللة.\n\n*دليل يساعدك:* تربة مبللة جدًا + ذبول = غالبًا ري زائد.' },
+        { re: /نقص الماء|قله الماء|بدون ماء|بلا ماء|ما سقي|لم نسق|لم يسق|ما سقينا|جاف|ناشف|يابس|عطش|نسي/, a: 'عندما يقل الماء وتجف التربة، لا تجد الجذور ماءً كافيًا لترسله عبر الساق إلى الأوراق، فتذبل النبتة ويضعف نموها.\n\n*دليل يساعدك:* تربة جافة + أوراق متدلية = غالبًا عطش.' },
+        { re: /شعيرات|شعيره|تمتص|امتصاص/, a: '**الشعيرات الجذرية** خيوط رفيعة جدًا تنمو على الجذور. وظيفتها زيادة المساحة التي يمتص منها الجذر **الماء والأملاح المعدنية** من التربة.\n\n*مثال:* تشبه الإسفنجة الصغيرة التي تسحب الماء إلى داخل الجذر.' },
+        { re: /تصنع|صنع|مطبخ|طعام النبات|غذاء النبات/, a: 'تصنع **الأوراق** غذاء النبات بمساعدة ثلاثة أشياء:\n- **الماء** (يأتي من الجذور عبر الساق).\n- **الهواء**.\n- **ضوء الشمس**.\n\nثم تنقل الساق هذا الغذاء إلى باقي أجزاء النبات.\n\n*مثال:* الورقة تعمل كمطبخ أخضر يجهّز طعام النبات!' },
+        { re: /املاح/, a: '**الأملاح المعدنية** مواد موجودة في التربة يحتاجها النبات لينمو. تمتصها **الجذور** مع الماء بمساعدة الشعيرات الجذرية، ثم تنقلها **الساق** إلى الأوراق.' },
+        { re: /ساق|سيقان|جذع|تنقل|نقل/, a: '**الساق** تحمل الأوراق وترفعها نحو الضوء، وتنقل **الماء والأملاح المعدنية** من الجذور إلى الأوراق، وتنقل **الغذاء** الذي تصنعه الأوراق إلى باقي أجزاء النبات.\n\n*مثال:* الساق مثل الطريق الذي تمرّ فيه شاحنات الماء والغذاء.' },
+        { re: /جذر|جذور/, a: 'للجذور وظيفتان أساسيتان:\n1. **تثبيت النبات** في التربة حتى لا يسقط.\n2. **امتصاص الماء والأملاح المعدنية** من التربة بمساعدة الشعيرات الجذرية.' },
+        { re: /ضوء|شمس|ظل|مظلم|ظلام|غرفه/, a: 'يحتاج النبات إلى **ضوء الشمس** لتصنع أوراقه الغذاء. إذا وُضع في مكان مظلم تصبح أوراقه شاحبة أو صفراء ويبطؤ نموه، وقد تميل الساق نحو مصدر الضوء.' },
+        { re: /هواء/, a: 'يحتاج النبات إلى **الهواء**: تستخدمه الأوراق في صنع الغذاء، وتحتاجه الجذور أيضًا داخل التربة؛ لذلك يضرّ الري الزائد الجذور لأنه يطرد الهواء من التربة.' },
+        { re: /يحتاج|تحتاج|احتياجات|حاجات|ليعيش|لينمو|كي ينمو/, a: 'يحتاج النبات لينمو جيدًا إلى:\n- **الماء** بالكمية المناسبة.\n- **الهواء**.\n- **ضوء الشمس**.\n- **تربة** فيها أملاح معدنية.' },
+        { re: /مؤشرات|علامات|كيف اعرف|سليم|صحي|قوي|ينمو جيد/, a: 'من **مؤشرات النمو الجيد** للنبات:\n- أوراق خضراء ومنتصبة.\n- ساق قوية مستقيمة.\n- طول يزداد مع الأيام وأوراق جديدة.\n- جذور بيضاء أو فاتحة وغير متعفنة.' },
+        { re: /تذبل|ذبول|ذابل|يذبل|يضعف|ضعف|ضعيف|تموت|يموت|صفراء|اصفر|مصفر|بطيء|متدلي/, a: 'تذبل النبتة ويضعف نموها غالبًا بسبب واحد من هذه:\n- **نقص الماء** (التربة جافة).\n- **الري الزائد** (التربة مبللة جدًا وقليلة الهواء).\n- **نقص ضوء الشمس**.\n- **تضرر الجذور أو الساق أو الأوراق**.\n\n*نصيحة المحقق:* انظر إلى التربة والأوراق والساق لتعرف أي سبب هو الأقرب.' },
+        { re: /ورق|اوراق/, a: 'وظيفة **الأوراق** صنع الغذاء للنبات باستخدام الماء والهواء وضوء الشمس. الأوراق الخضراء السليمة علامة على أن النبات يصنع غذاءه جيدًا، أما الأوراق الذابلة أو الصفراء فهي دليل على مشكلة في الماء أو الضوء أو في أحد الأجزاء.' },
+        { re: /دليل|ادله|تحقيق|احلل|تحليل|سبب|اسباب|لماذا/, a: 'لتحلّل مثل المحقق، اتبع ثلاث خطوات:\n1. **لاحظ الأدلة:** حال التربة (جافة أم مبللة جدًا؟)، والأوراق (ذابلة؟ صفراء؟)، والساق (سليمة أم مكسورة؟)، والمكان (فيه ضوء؟).\n2. **اربط الدليل بوظيفة الجزء:** مثلًا الجذور تمتص الماء، والساق تنقله، والأوراق تصنع الغذاء.\n3. **استنتج السبب** الذي يفسّر كل الأدلة معًا.' },
+        { re: /نبات|نبته|نبت|زهره|شجره|زرع|تربه|ماء|غذاء|نمو|ينمو|تنمو|سقي|ري/, a: 'في درس **«النباتات وأجزاؤها»**: الجذور تمتص الماء والأملاح، والساق تنقل الماء والغذاء، والأوراق تصنع الغذاء بمساعدة الماء والهواء وضوء الشمس.\nاسألني عن أي جزء منها أو عن سبب ذبول نبتة وسأشرحه لك مباشرة!' }
+      ];
+
+      function getLocalReply(question) {
+        const q = normalizeArabic(question);
+        for (let i = 0; i < RULES.length; i++) {
+          if (RULES[i].re.test(q)) return RULES[i].a;
+        }
+        return OUT_OF_SCOPE_MSG;
+      }
+
+      // Main send flow
+      async function handleSend(text) {
+        const trimmed = String(text || '').trim();
+        if (!trimmed || isLoading) return;
+
+        isLoading = true;
+        userInput.value = '';
+        sendBtn.disabled = true;
+        userInput.disabled = true;
+
+        appendMessage('user', trimmed);
+        typingIndicator.classList.remove('hidden');
+        chatMessages.scrollTo({ top: chatMessages.scrollHeight, behavior: 'smooth' });
+
+        try {
+          await new Promise(function (resolve) { setTimeout(resolve, 650); });
+          const reply = getLocalReply(trimmed);
+          chatHistory.push({ role: 'user', parts: [{ text: trimmed }] });
+          chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+          appendMessage('bot', reply);
+        } finally {
+          isLoading = false;
+          sendBtn.disabled = false;
+          userInput.disabled = false;
+          typingIndicator.classList.add('hidden');
+          userInput.focus();
+        }
+      }
+
+      // Event Listeners
+      chatForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        handleSend(userInput.value);
+      });
+
+      document.querySelectorAll('.quick-prompt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          handleSend(btn.textContent);
+        });
+      });
+
+      document.querySelectorAll('.clue-item').forEach(function (item) {
+        item.addEventListener('click', function () {
+          const prompt = item.getAttribute('data-prompt');
+          if (window.innerWidth < 1024) {
+            clueBagPanel.classList.add('hidden');
+            clueBagPanel.classList.remove('flex');
+          }
+          handleSend(prompt);
+        });
+      });
+
+      clearChatBtn.addEventListener('click', function () {
+        confirmModal.classList.remove('hidden');
+      });
+
+      cancelClearBtn.addEventListener('click', function () {
+        confirmModal.classList.add('hidden');
+      });
+
+      confirmClearBtn.addEventListener('click', function () {
+        stopSpeech();
+        chatHistory = [];
+        chatMessages.innerHTML = '';
+        appendMessage('bot', WELCOME_MESSAGE);
+        confirmModal.classList.add('hidden');
+      });
+
+      toggleClueBagBtn.addEventListener('click', function () {
+        clueBagPanel.classList.toggle('hidden');
+        clueBagPanel.classList.toggle('flex');
+      });
+
+      closeClueBagBtn.addEventListener('click', function () {
+        clueBagPanel.classList.add('hidden');
+        clueBagPanel.classList.remove('flex');
+      });
+
+      // Initialize immediately on load
+      appendMessage('bot', WELCOME_MESSAGE);
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    })();
+  </script>
+</body>
+</html>
